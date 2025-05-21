@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  oracle18c:
+    image: gvenzl/oracle-xe:18
+    container_name: Oracle18C
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: oracle
+      ORACLE_CHARACTERSET: AL32UTF8
+    ports:
+      - "1521:1521"
+      - "5500:5500"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./scripts:/opt/oracle/scripts/setup   # sólo corre en la primer inicialización
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          echo "SELECT 1 FROM DUAL;" \
+          | sqlplus -s -L system/${ORACLE_PASSWORD}@//localhost:1521/XEPDB1
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  oracle-data:

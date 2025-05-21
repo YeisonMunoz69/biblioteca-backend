@@ -1,4 +1,5 @@
 import { IsISO8601, IsOptional } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class DevolverPrestamoDto {
   @IsOptional()
@@ -6,5 +7,6 @@ export class DevolverPrestamoDto {
     { strict: true },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  fechaDevolucionReal?: string;
+  @Type(() => Date)
+  fechaDevolucionReal?: Date;
 }

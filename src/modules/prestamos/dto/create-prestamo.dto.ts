@@ -17,5 +17,6 @@ export class CreatePrestamoDto {
     { strict: true },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  fechaPrestamo?: string;
+  @Type(() => Date)
+  fechaPrestamo?: Date;
 }

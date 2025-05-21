@@ -5,7 +5,7 @@ import {
   Length,
   IsISO8601,
 } from 'class-validator';
-//import { Type } from 'class-transformer';
+import { Type } from 'class-transformer';
 
 export class CreateAutorDto {
   @IsString()
@@ -28,5 +28,6 @@ export class CreateAutorDto {
     { strict: true },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  fechaNacimiento?: string;
+  @Type(() => Date)
+  fechaNacimiento?: Date;
 }

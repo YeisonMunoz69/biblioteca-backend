@@ -28,5 +28,6 @@ export class CreateEjemplarDto {
     { strict: true },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  fechaAdquisicion?: string;
+  @Type(() => Date)
+  fechaAdquisicion?: Date;
 }

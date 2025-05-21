@@ -1,7 +1,7 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import { Prestamo } from '../../prestamos/entities/prestamo.entity';
 
-@Entity({ name: 'Usuarios' })
+@Entity({ name: 'USUARIOS' })
 export class Usuario {
   @PrimaryGeneratedColumn({ name: 'usuario_id' })
   id: number;

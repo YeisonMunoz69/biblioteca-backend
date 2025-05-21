@@ -1,6 +1,7 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { CreatePrestamoDto } from './create-prestamo.dto';
 import { IsOptional, IsISO8601 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class UpdatePrestamoDto extends PartialType(CreatePrestamoDto) {
   @IsOptional()
@@ -8,5 +9,6 @@ export class UpdatePrestamoDto extends PartialType(CreatePrestamoDto) {
     { strict: true },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  fechaDevolucionReal?: string;
+  @Type(() => Date)
+  fechaDevolucionReal?: Date;
 }
