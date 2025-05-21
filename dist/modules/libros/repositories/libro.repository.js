@@ -46,6 +46,10 @@ let LibroRepository = class LibroRepository extends typeorm_1.Repository {
     async findByCategoria(categoriaId) {
         return this.createQueryBuilder('libro')
             .innerJoin('libro.categorias', 'categoria')
+            .leftJoinAndSelect('libro.editorial', 'editorial')
+            .leftJoinAndSelect('libro.autores', 'autores')
+            .leftJoinAndSelect('libro.categorias', 'categorias')
+            .leftJoinAndSelect('libro.ejemplares', 'ejemplares')
             .where('categoria.id = :categoriaId', { categoriaId })
             .getMany();
     }

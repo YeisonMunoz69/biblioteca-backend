@@ -11,12 +11,14 @@ export class PrestamoRepository extends Repository<Prestamo> {
   async findByUsuario(usuarioId: number): Promise<Prestamo[]> {
     return this.find({
       where: { usuarioId: usuarioId },
+      relations: ['ejemplar', 'ejemplar.libro'],
     });
   }
 
   async findByEjemplar(ejemplarId: number): Promise<Prestamo[]> {
     return this.find({
       where: { ejemplarId: ejemplarId },
+      relations: ['usuario'],
     });
   }
 
@@ -51,6 +53,28 @@ export class PrestamoRepository extends Repository<Prestamo> {
         usuarioId: usuarioId,
         estado: 'activo',
       },
+    });
+  }
+
+  async findPrestamosActivosByUsuario(usuarioId: number): Promise<Prestamo[]> {
+    return this.find({
+      where: {
+        usuarioId: usuarioId,
+        estado: 'activo',
+      },
+      relations: ['ejemplar', 'ejemplar.libro'],
+    });
+  }
+
+  async findPrestamosAtrasadosByUsuario(
+    usuarioId: number,
+  ): Promise<Prestamo[]> {
+    return this.find({
+      where: {
+        usuarioId: usuarioId,
+        estado: 'atrasado',
+      },
+      relations: ['ejemplar', 'ejemplar.libro'],
     });
   }
 }

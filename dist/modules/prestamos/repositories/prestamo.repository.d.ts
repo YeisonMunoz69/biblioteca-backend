@@ -10,4 +10,6 @@ export declare class PrestamoRepository extends Repository<Prestamo> {
     findPrestamosAtrasados(): Promise<Prestamo[]>;
     findWithRelaciones(id: number): Promise<Prestamo>;
     contarPrestamosActivosPorUsuario(usuarioId: number): Promise<number>;
+    findPrestamosActivosByUsuario(usuarioId: number): Promise<Prestamo[]>;
+    findPrestamosAtrasadosByUsuario(usuarioId: number): Promise<Prestamo[]>;
 }

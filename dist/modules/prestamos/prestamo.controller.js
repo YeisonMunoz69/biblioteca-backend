@@ -43,6 +43,18 @@ let PrestamoController = class PrestamoController {
     async findOne(id) {
         return this.prestamoService.findOne(id);
     }
+    async findByUsuario(id, estado) {
+        if (estado === 'activo') {
+            return this.prestamoService.findPrestamosActivosByUsuario(id);
+        }
+        if (estado === 'atrasado') {
+            return this.prestamoService.findPrestamosAtrasadosByUsuario(id);
+        }
+        return this.prestamoService.findByUsuario(id);
+    }
+    async findByEjemplar(id) {
+        return this.prestamoService.findByEjemplar(id);
+    }
     async update(id, updatePrestamoDto) {
         return this.prestamoService.update(id, updatePrestamoDto);
     }
@@ -78,6 +90,21 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], PrestamoController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Get)('usuario/:id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Query)('estado')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, String]),
+    __metadata("design:returntype", Promise)
+], PrestamoController.prototype, "findByUsuario", null);
+__decorate([
+    (0, common_1.Get)('ejemplar/:id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], PrestamoController.prototype, "findByEjemplar", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

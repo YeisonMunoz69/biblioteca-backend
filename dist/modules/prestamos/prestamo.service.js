@@ -158,6 +158,12 @@ let PrestamoService = class PrestamoService {
         const prestamo = await this.findOne(id);
         await this.prestamoRepository.remove(prestamo);
     }
+    async findPrestamosActivosByUsuario(usuarioId) {
+        return this.prestamoRepository.findPrestamosActivosByUsuario(usuarioId);
+    }
+    async findPrestamosAtrasadosByUsuario(usuarioId) {
+        return this.prestamoRepository.findPrestamosAtrasadosByUsuario(usuarioId);
+    }
 };
 exports.PrestamoService = PrestamoService;
 exports.PrestamoService = PrestamoService = __decorate([

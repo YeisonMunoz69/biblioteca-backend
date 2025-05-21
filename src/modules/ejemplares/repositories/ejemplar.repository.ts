@@ -11,6 +11,7 @@ export class EjemplarRepository extends Repository<Ejemplar> {
   async findByLibro(libroId: number): Promise<Ejemplar[]> {
     return this.find({
       where: { libroId: libroId },
+      relations: ['ubicacion', 'libro'],
     });
   }
 

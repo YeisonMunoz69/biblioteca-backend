@@ -241,4 +241,14 @@ export class PrestamoService {
     const prestamo = await this.findOne(id);
     await this.prestamoRepository.remove(prestamo);
   }
+
+  async findPrestamosActivosByUsuario(usuarioId: number): Promise<Prestamo[]> {
+    return this.prestamoRepository.findPrestamosActivosByUsuario(usuarioId);
+  }
+
+  async findPrestamosAtrasadosByUsuario(
+    usuarioId: number,
+  ): Promise<Prestamo[]> {
+    return this.prestamoRepository.findPrestamosAtrasadosByUsuario(usuarioId);
+  }
 }

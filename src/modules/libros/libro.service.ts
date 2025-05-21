@@ -74,7 +74,7 @@ export class LibroService {
 
   async findAll(): Promise<Libro[]> {
     return this.libroRepository.find({
-      relations: ['editorial'],
+      relations: ['editorial', 'autores', 'categorias'],
     });
   }
 

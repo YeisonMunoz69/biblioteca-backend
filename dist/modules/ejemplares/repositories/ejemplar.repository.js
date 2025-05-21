@@ -21,6 +21,7 @@ let EjemplarRepository = class EjemplarRepository extends typeorm_1.Repository {
     async findByLibro(libroId) {
         return this.find({
             where: { libroId: libroId },
+            relations: ['ubicacion', 'libro'],
         });
     }
     async findByEstado(estado) {

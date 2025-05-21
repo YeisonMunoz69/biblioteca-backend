@@ -21,11 +21,13 @@ let PrestamoRepository = class PrestamoRepository extends typeorm_1.Repository {
     async findByUsuario(usuarioId) {
         return this.find({
             where: { usuarioId: usuarioId },
+            relations: ['ejemplar', 'ejemplar.libro'],
         });
     }
     async findByEjemplar(ejemplarId) {
         return this.find({
             where: { ejemplarId: ejemplarId },
+            relations: ['usuario'],
         });
     }
     async findByEstado(estado) {
@@ -55,6 +57,24 @@ let PrestamoRepository = class PrestamoRepository extends typeorm_1.Repository {
                 usuarioId: usuarioId,
                 estado: 'activo',
             },
+        });
+    }
+    async findPrestamosActivosByUsuario(usuarioId) {
+        return this.find({
+            where: {
+                usuarioId: usuarioId,
+                estado: 'activo',
+            },
+            relations: ['ejemplar', 'ejemplar.libro'],
+        });
+    }
+    async findPrestamosAtrasadosByUsuario(usuarioId) {
+        return this.find({
+            where: {
+                usuarioId: usuarioId,
+                estado: 'atrasado',
+            },
+            relations: ['ejemplar', 'ejemplar.libro'],
         });
     }
 };

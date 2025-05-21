@@ -8,6 +8,7 @@ export declare class EjemplarController {
     create(createEjemplarDto: CreateEjemplarDto): Promise<Ejemplar>;
     findAll(libroId?: number, estado?: string): Promise<Ejemplar[]>;
     findOne(id: number): Promise<Ejemplar>;
+    findByLibro(id: number): Promise<Ejemplar[]>;
     update(id: number, updateEjemplarDto: UpdateEjemplarDto): Promise<Ejemplar>;
     cambiarEstado(id: number, estado: string): Promise<Ejemplar>;
     remove(id: number): Promise<void>;

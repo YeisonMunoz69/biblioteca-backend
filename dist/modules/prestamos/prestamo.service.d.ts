@@ -18,4 +18,6 @@ export declare class PrestamoService {
     update(id: number, updatePrestamoDto: UpdatePrestamoDto): Promise<Prestamo>;
     devolverPrestamo(id: number, devolverPrestamoDto: DevolverPrestamoDto): Promise<Prestamo>;
     remove(id: number): Promise<void>;
+    findPrestamosActivosByUsuario(usuarioId: number): Promise<Prestamo[]>;
+    findPrestamosAtrasadosByUsuario(usuarioId: number): Promise<Prestamo[]>;
 }

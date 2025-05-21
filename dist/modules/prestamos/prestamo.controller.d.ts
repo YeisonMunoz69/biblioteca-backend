@@ -9,6 +9,8 @@ export declare class PrestamoController {
     create(createPrestamoDto: CreatePrestamoDto): Promise<Prestamo>;
     findAll(usuarioId?: number, ejemplarId?: number, estado?: string): Promise<Prestamo[]>;
     findOne(id: number): Promise<Prestamo>;
+    findByUsuario(id: number, estado?: string): Promise<Prestamo[]>;
+    findByEjemplar(id: number): Promise<Prestamo[]>;
     update(id: number, updatePrestamoDto: UpdatePrestamoDto): Promise<Prestamo>;
     devolverPrestamo(id: number, devolverPrestamoDto: DevolverPrestamoDto): Promise<Prestamo>;
     remove(id: number): Promise<void>;

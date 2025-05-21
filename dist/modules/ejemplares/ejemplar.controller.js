@@ -39,6 +39,9 @@ let EjemplarController = class EjemplarController {
     async findOne(id) {
         return this.ejemplarService.findOne(id);
     }
+    async findByLibro(id) {
+        return this.ejemplarService.findByLibro(id);
+    }
     async update(id, updateEjemplarDto) {
         return this.ejemplarService.update(id, updateEjemplarDto);
     }
@@ -73,6 +76,13 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], EjemplarController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Get)('libro/:id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], EjemplarController.prototype, "findByLibro", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

@@ -59,6 +59,27 @@ export class PrestamoController {
     return this.prestamoService.findOne(id);
   }
 
+  @Get('usuario/:id')
+  async findByUsuario(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('estado') estado?: string,
+  ): Promise<Prestamo[]> {
+    if (estado === 'activo') {
+      return this.prestamoService.findPrestamosActivosByUsuario(id);
+    }
+    if (estado === 'atrasado') {
+      return this.prestamoService.findPrestamosAtrasadosByUsuario(id);
+    }
+    return this.prestamoService.findByUsuario(id);
+  }
+
+  @Get('ejemplar/:id')
+  async findByEjemplar(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Prestamo[]> {
+    return this.prestamoService.findByEjemplar(id);
+  }
+
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,

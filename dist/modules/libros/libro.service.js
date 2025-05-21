@@ -61,7 +61,7 @@ let LibroService = class LibroService {
     }
     async findAll() {
         return this.libroRepository.find({
-            relations: ['editorial'],
+            relations: ['editorial', 'autores', 'categorias'],
         });
     }
     async findOne(id) {

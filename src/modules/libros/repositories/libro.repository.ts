@@ -40,6 +40,10 @@ export class LibroRepository extends Repository<Libro> {
   async findByCategoria(categoriaId: number): Promise<Libro[]> {
     return this.createQueryBuilder('libro')
       .innerJoin('libro.categorias', 'categoria')
+      .leftJoinAndSelect('libro.editorial', 'editorial')
+      .leftJoinAndSelect('libro.autores', 'autores')
+      .leftJoinAndSelect('libro.categorias', 'categorias')
+      .leftJoinAndSelect('libro.ejemplares', 'ejemplares')
       .where('categoria.id = :categoriaId', { categoriaId })
       .getMany();
   }

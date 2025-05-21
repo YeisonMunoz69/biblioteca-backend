@@ -53,6 +53,13 @@ export class EjemplarController {
     return this.ejemplarService.findOne(id);
   }
 
+  @Get('libro/:id')
+  async findByLibro(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Ejemplar[]> {
+    return this.ejemplarService.findByLibro(id);
+  }
+
   @Patch(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
