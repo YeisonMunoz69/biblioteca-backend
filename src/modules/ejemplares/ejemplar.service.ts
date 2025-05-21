@@ -13,13 +13,34 @@ export class EjemplarService {
   constructor(private ejemplarRepository: EjemplarRepository) {}
 
   async create(createEjemplarDto: CreateEjemplarDto): Promise<Ejemplar> {
-    // Recibimos la fecha como string ISO 8601 y la convertimos a Date
+    // Crear una nueva instancia de ejemplar
     const ejemplar = this.ejemplarRepository.create({
       ...createEjemplarDto,
-      fechaAdquisicion: createEjemplarDto.fechaAdquisicion
-        ? new Date(createEjemplarDto.fechaAdquisicion)
-        : new Date(),
     });
+
+    // Procesar la fecha de adquisición si está presente
+    if (createEjemplarDto.fechaAdquisicion) {
+      try {
+        const fecha = new Date(createEjemplarDto.fechaAdquisicion);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        // Usar solo la fecha sin componente de tiempo
+        fecha.setUTCHours(0, 0, 0, 0);
+
+        ejemplar.fechaAdquisicion = fecha;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaAdquisicion',
+        );
+      }
+    } else {
+      // Si no se proporciona fecha, usar la fecha actual
+      ejemplar.fechaAdquisicion = new Date();
+    }
 
     return this.ejemplarRepository.save(ejemplar);
   }
@@ -56,14 +77,36 @@ export class EjemplarService {
   ): Promise<Ejemplar> {
     const ejemplar = await this.findOne(id);
 
-    // Convertir fechas si es necesario
-    if (updateEjemplarDto.fechaAdquisicion) {
-      updateEjemplarDto.fechaAdquisicion = new Date(
-        updateEjemplarDto.fechaAdquisicion,
-      );
+    // Crear una copia del DTO para no modificar el original
+    const dtoCopy = { ...updateEjemplarDto };
+
+    // Procesar la fecha de adquisición si está presente
+    if (dtoCopy.fechaAdquisicion) {
+      try {
+        const fecha = new Date(dtoCopy.fechaAdquisicion);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        // Usar solo la fecha sin componente de tiempo
+        fecha.setUTCHours(0, 0, 0, 0);
+
+        // Asignar directamente la fecha al ejemplar en lugar de al DTO
+        ejemplar.fechaAdquisicion = fecha;
+
+        // Eliminar la fecha del DTO para que no intente asignarla de nuevo en el merge
+        delete dtoCopy.fechaAdquisicion;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaAdquisicion',
+        );
+      }
     }
 
-    this.ejemplarRepository.merge(ejemplar, updateEjemplarDto);
+    // Mezclar el resto de los cambios y guardar
+    this.ejemplarRepository.merge(ejemplar, dtoCopy);
     return this.ejemplarRepository.save(ejemplar);
   }
 

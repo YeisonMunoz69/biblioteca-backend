@@ -13,14 +13,19 @@ exports.UpdatePrestamoDto = void 0;
 const mapped_types_1 = require("@nestjs/mapped-types");
 const create_prestamo_dto_1 = require("./create-prestamo.dto");
 const class_validator_1 = require("class-validator");
-const class_transformer_1 = require("class-transformer");
 class UpdatePrestamoDto extends (0, mapped_types_1.PartialType)(create_prestamo_dto_1.CreatePrestamoDto) {
 }
 exports.UpdatePrestamoDto = UpdatePrestamoDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsISO8601)({ strict: true }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
-    (0, class_transformer_1.Type)(() => Date),
-    __metadata("design:type", Date)
+    (0, class_validator_1.IsISO8601)({ strict: false }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
+    __metadata("design:type", String)
 ], UpdatePrestamoDto.prototype, "fechaDevolucionReal", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(['activo', 'atrasado', 'devuelto'], {
+        message: 'El estado debe ser: activo, atrasado o devuelto',
+    }),
+    __metadata("design:type", String)
+], UpdatePrestamoDto.prototype, "estado", void 0);
 //# sourceMappingURL=update-prestamo.dto.js.map

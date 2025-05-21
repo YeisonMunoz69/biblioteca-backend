@@ -10,21 +10,24 @@ export class HistorialPrestamoRepository extends Repository<HistorialPrestamo> {
 
   async findByPrestamo(prestamoId: number): Promise<HistorialPrestamo[]> {
     return this.find({
-      where: { prestamoId: prestamoId },
+      where: { prestamoId },
+      relations: ['prestamo'],
       order: { fechaCambio: 'DESC' },
     });
   }
 
   async findByUsuario(usuarioId: number): Promise<HistorialPrestamo[]> {
     return this.find({
-      where: { usuarioId: usuarioId },
+      where: { usuarioId }, // Usar el campo usuarioId en lugar de relación
+      relations: ['prestamo'],
       order: { fechaCambio: 'DESC' },
     });
   }
 
   async findByEjemplar(ejemplarId: number): Promise<HistorialPrestamo[]> {
     return this.find({
-      where: { ejemplarId: ejemplarId },
+      where: { ejemplarId }, // Usar el campo ejemplarId en lugar de relación
+      relations: ['prestamo'],
       order: { fechaCambio: 'DESC' },
     });
   }
@@ -32,7 +35,7 @@ export class HistorialPrestamoRepository extends Repository<HistorialPrestamo> {
   async findWithRelaciones(id: number): Promise<HistorialPrestamo> {
     return this.findOne({
       where: { id },
-      relations: ['prestamo', 'usuario', 'ejemplar'],
+      relations: ['prestamo'], // Solo incluir la relación que existe
     });
   }
 }

@@ -2,5 +2,5 @@ export declare class CreateAutorDto {
     nombre: string;
     apellido: string;
     nacionalidad?: string;
-    fechaNacimiento?: Date;
+    fechaNacimiento?: string;
 }

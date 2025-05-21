@@ -16,31 +16,31 @@ let Usuario = class Usuario {
 };
 exports.Usuario = Usuario;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'usuario_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'USUARIO_ID' }),
     __metadata("design:type", Number)
 ], Usuario.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'nombre', length: 50 }),
+    (0, typeorm_1.Column)({ name: 'NOMBRE', length: 50 }),
     __metadata("design:type", String)
 ], Usuario.prototype, "nombre", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'apellido', length: 50 }),
+    (0, typeorm_1.Column)({ name: 'APELLIDO', length: 50 }),
     __metadata("design:type", String)
 ], Usuario.prototype, "apellido", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'email', length: 100, unique: true }),
+    (0, typeorm_1.Column)({ name: 'EMAIL', length: 100, unique: true }),
     __metadata("design:type", String)
 ], Usuario.prototype, "email", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'telefono', length: 20, nullable: true }),
+    (0, typeorm_1.Column)({ name: 'TELEFONO', length: 20, nullable: true }),
     __metadata("design:type", String)
 ], Usuario.prototype, "telefono", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'tipo_usuario', length: 15 }),
+    (0, typeorm_1.Column)({ name: 'TIPO_USUARIO', length: 15 }),
     __metadata("design:type", String)
 ], Usuario.prototype, "tipoUsuario", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'fecha_registro', type: 'date' }),
+    (0, typeorm_1.Column)({ name: 'FECHA_REGISTRO', type: 'date', nullable: true }),
     __metadata("design:type", Date)
 ], Usuario.prototype, "fechaRegistro", void 0);
 __decorate([
@@ -48,6 +48,6 @@ __decorate([
     __metadata("design:type", Array)
 ], Usuario.prototype, "prestamos", void 0);
 exports.Usuario = Usuario = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Usuarios' })
+    (0, typeorm_1.Entity)({ name: 'USUARIOS' })
 ], Usuario);
 //# sourceMappingURL=usuario.entity.js.map

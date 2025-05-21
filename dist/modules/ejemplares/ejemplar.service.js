@@ -19,10 +19,23 @@ let EjemplarService = class EjemplarService {
     async create(createEjemplarDto) {
         const ejemplar = this.ejemplarRepository.create({
             ...createEjemplarDto,
-            fechaAdquisicion: createEjemplarDto.fechaAdquisicion
-                ? new Date(createEjemplarDto.fechaAdquisicion)
-                : new Date(),
         });
+        if (createEjemplarDto.fechaAdquisicion) {
+            try {
+                const fecha = new Date(createEjemplarDto.fechaAdquisicion);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                fecha.setUTCHours(0, 0, 0, 0);
+                ejemplar.fechaAdquisicion = fecha;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaAdquisicion');
+            }
+        }
+        else {
+            ejemplar.fechaAdquisicion = new Date();
+        }
         return this.ejemplarRepository.save(ejemplar);
     }
     async findAll() {
@@ -48,10 +61,22 @@ let EjemplarService = class EjemplarService {
     }
     async update(id, updateEjemplarDto) {
         const ejemplar = await this.findOne(id);
-        if (updateEjemplarDto.fechaAdquisicion) {
-            updateEjemplarDto.fechaAdquisicion = new Date(updateEjemplarDto.fechaAdquisicion);
+        const dtoCopy = { ...updateEjemplarDto };
+        if (dtoCopy.fechaAdquisicion) {
+            try {
+                const fecha = new Date(dtoCopy.fechaAdquisicion);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                fecha.setUTCHours(0, 0, 0, 0);
+                ejemplar.fechaAdquisicion = fecha;
+                delete dtoCopy.fechaAdquisicion;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaAdquisicion');
+            }
         }
-        this.ejemplarRepository.merge(ejemplar, updateEjemplarDto);
+        this.ejemplarRepository.merge(ejemplar, dtoCopy);
         return this.ejemplarRepository.save(ejemplar);
     }
     async cambiarEstado(id, nuevoEstado) {

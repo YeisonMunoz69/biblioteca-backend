@@ -20,26 +20,29 @@ let HistorialPrestamoRepository = class HistorialPrestamoRepository extends type
     }
     async findByPrestamo(prestamoId) {
         return this.find({
-            where: { prestamoId: prestamoId },
+            where: { prestamoId },
+            relations: ['prestamo'],
             order: { fechaCambio: 'DESC' },
         });
     }
     async findByUsuario(usuarioId) {
         return this.find({
-            where: { usuarioId: usuarioId },
+            where: { usuarioId },
+            relations: ['prestamo'],
             order: { fechaCambio: 'DESC' },
         });
     }
     async findByEjemplar(ejemplarId) {
         return this.find({
-            where: { ejemplarId: ejemplarId },
+            where: { ejemplarId },
+            relations: ['prestamo'],
             order: { fechaCambio: 'DESC' },
         });
     }
     async findWithRelaciones(id) {
         return this.findOne({
             where: { id },
-            relations: ['prestamo', 'usuario', 'ejemplar'],
+            relations: ['prestamo'],
         });
     }
 };

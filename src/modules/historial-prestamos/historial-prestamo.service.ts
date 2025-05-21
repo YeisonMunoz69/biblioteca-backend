@@ -11,7 +11,7 @@ export class HistorialPrestamoService {
   async findAll(): Promise<HistorialPrestamo[]> {
     return this.historialRepository.find({
       order: { fechaCambio: 'DESC' },
-      relations: ['prestamo', 'usuario', 'ejemplar'],
+      relations: ['prestamo'],
     });
   }
 
@@ -68,7 +68,7 @@ export class HistorialPrestamoService {
     return this.historialRepository.find({
       where,
       order: { fechaCambio: 'DESC' },
-      relations: ['prestamo', 'usuario', 'ejemplar'],
+      relations: ['prestamo'],
     });
   }
 }

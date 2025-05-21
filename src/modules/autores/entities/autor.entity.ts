@@ -1,19 +1,23 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToMany } from 'typeorm';
+import { Libro } from '../../libros/entities/libro.entity';
 
-@Entity({ name: 'Autores' })
+@Entity({ name: 'AUTORES' })
 export class Autor {
-  @PrimaryGeneratedColumn({ name: 'autor_id' })
+  @PrimaryGeneratedColumn({ name: 'AUTOR_ID' })
   id: number;
 
-  @Column({ name: 'nombre', length: 50 })
+  @Column({ name: 'NOMBRE', length: 50 })
   nombre: string;
 
-  @Column({ name: 'apellido', length: 50 })
+  @Column({ name: 'APELLIDO', length: 50 })
   apellido: string;
 
-  @Column({ name: 'nacionalidad', length: 50, nullable: true })
+  @Column({ name: 'NACIONALIDAD', length: 50, nullable: true })
   nacionalidad: string;
 
-  @Column({ name: 'fecha_nacimiento', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_NACIMIENTO', type: 'date', nullable: true })
   fechaNacimiento: Date;
+
+  @ManyToMany(() => Libro, (libro) => libro.autores)
+  libros: Libro[];
 }

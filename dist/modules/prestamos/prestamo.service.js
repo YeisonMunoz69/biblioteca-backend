@@ -21,11 +21,35 @@ let PrestamoService = class PrestamoService {
     async create(createPrestamoDto) {
         const prestamo = this.prestamoRepository.create({
             ...createPrestamoDto,
-            fechaPrestamo: createPrestamoDto.fechaPrestamo
-                ? new Date(createPrestamoDto.fechaPrestamo)
-                : new Date(),
             estado: 'activo',
         });
+        if (createPrestamoDto.fechaPrestamo) {
+            try {
+                const fecha = new Date(createPrestamoDto.fechaPrestamo);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaPrestamo = fecha;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaPrestamo');
+            }
+        }
+        else {
+            prestamo.fechaPrestamo = new Date();
+        }
+        if (createPrestamoDto.fechaDevolucionPrevista) {
+            try {
+                const fecha = new Date(createPrestamoDto.fechaDevolucionPrevista);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaDevolucionPrevista = fecha;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaDevolucionPrevista');
+            }
+        }
         return this.prestamoRepository.save(prestamo);
     }
     async findAll() {
@@ -54,13 +78,47 @@ let PrestamoService = class PrestamoService {
     }
     async update(id, updatePrestamoDto) {
         const prestamo = await this.findOne(id);
-        if (updatePrestamoDto.fechaPrestamo) {
-            updatePrestamoDto.fechaPrestamo = new Date(updatePrestamoDto.fechaPrestamo);
+        const dtoCopy = { ...updatePrestamoDto };
+        if (dtoCopy.fechaPrestamo) {
+            try {
+                const fecha = new Date(dtoCopy.fechaPrestamo);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaPrestamo = fecha;
+                delete dtoCopy.fechaPrestamo;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaPrestamo');
+            }
         }
-        if (updatePrestamoDto.fechaDevolucionReal) {
-            updatePrestamoDto.fechaDevolucionReal = new Date(updatePrestamoDto.fechaDevolucionReal);
+        if (dtoCopy.fechaDevolucionPrevista) {
+            try {
+                const fecha = new Date(dtoCopy.fechaDevolucionPrevista);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaDevolucionPrevista = fecha;
+                delete dtoCopy.fechaDevolucionPrevista;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaDevolucionPrevista');
+            }
         }
-        this.prestamoRepository.merge(prestamo, updatePrestamoDto);
+        if (dtoCopy.fechaDevolucionReal) {
+            try {
+                const fecha = new Date(dtoCopy.fechaDevolucionReal);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaDevolucionReal = fecha;
+                delete dtoCopy.fechaDevolucionReal;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaDevolucionReal');
+            }
+        }
+        this.prestamoRepository.merge(prestamo, dtoCopy);
         return this.prestamoRepository.save(prestamo);
     }
     async devolverPrestamo(id, devolverPrestamoDto) {
@@ -68,9 +126,32 @@ let PrestamoService = class PrestamoService {
         if (prestamo.estado === 'devuelto') {
             throw new common_1.BadRequestException('Este préstamo ya ha sido devuelto');
         }
-        prestamo.fechaDevolucionReal = devolverPrestamoDto.fechaDevolucionReal
-            ? new Date(devolverPrestamoDto.fechaDevolucionReal)
-            : new Date();
+        if (devolverPrestamoDto.fechaDevolucionReal) {
+            try {
+                const fecha = new Date(devolverPrestamoDto.fechaDevolucionReal);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                prestamo.fechaDevolucionReal = fecha;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaDevolucionReal');
+            }
+        }
+        else {
+            prestamo.fechaDevolucionReal = new Date();
+        }
+        prestamo.estado = 'devuelto';
+        const ejemplar = await this.ejemplarRepository.findOne({
+            where: { id: prestamo.ejemplarId },
+        });
+        if (ejemplar) {
+            ejemplar.estado = 'disponible';
+            await this.ejemplarRepository.save(ejemplar);
+        }
+        else {
+            throw new common_1.NotFoundException(`No se encontró el ejemplar con ID ${prestamo.ejemplarId}`);
+        }
         return this.prestamoRepository.save(prestamo);
     }
     async remove(id) {

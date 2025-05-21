@@ -1,0 +1,20 @@
+{
+    "type": "oracle",
+    "host": "localhost",
+    "port": 1521,
+    "username": "system",
+    "password": "oracle",
+    "connectString": "localhost:1521/XEPDB1",
+    "synchronize": false,
+    "logging": true,
+    "entities": [
+        "dist/**/*.entity{.ts,.js}"
+    ],
+    "migrations": [
+        "dist/migrations/**/*{.ts,.js}"
+    ],
+    "cli": {
+        "entitiesDir": "src/entities",
+        "migrationsDir": "src/migrations"
+    }
+}

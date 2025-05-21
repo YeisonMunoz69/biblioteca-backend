@@ -11,34 +11,39 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Ubicacion = void 0;
 const typeorm_1 = require("typeorm");
+const ejemplar_entity_1 = require("../../ejemplares/entities/ejemplar.entity");
 let Ubicacion = class Ubicacion {
 };
 exports.Ubicacion = Ubicacion;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'ubicacion_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'UBICACION_ID' }),
     __metadata("design:type", Number)
 ], Ubicacion.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'edificio', length: 50 }),
+    (0, typeorm_1.Column)({ name: 'EDIFICIO', length: 50 }),
     __metadata("design:type", String)
 ], Ubicacion.prototype, "edificio", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'piso', length: 20, nullable: true }),
+    (0, typeorm_1.Column)({ name: 'PISO', length: 20, nullable: true }),
     __metadata("design:type", String)
 ], Ubicacion.prototype, "piso", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'seccion', length: 50, nullable: true }),
+    (0, typeorm_1.Column)({ name: 'SECCION', length: 50, nullable: true }),
     __metadata("design:type", String)
 ], Ubicacion.prototype, "seccion", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'estanteria', length: 50, nullable: true }),
+    (0, typeorm_1.Column)({ name: 'ESTANTERIA', length: 50, nullable: true }),
     __metadata("design:type", String)
 ], Ubicacion.prototype, "estanteria", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'descripcion', type: 'clob', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'DESCRIPCION', type: 'clob', nullable: true }),
     __metadata("design:type", String)
 ], Ubicacion.prototype, "descripcion", void 0);
+__decorate([
+    (0, typeorm_1.OneToMany)(() => ejemplar_entity_1.Ejemplar, (ejemplar) => ejemplar.ubicacion),
+    __metadata("design:type", Array)
+], Ubicacion.prototype, "ejemplares", void 0);
 exports.Ubicacion = Ubicacion = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Ubicaciones' })
+    (0, typeorm_1.Entity)({ name: 'UBICACIONES' })
 ], Ubicacion);
 //# sourceMappingURL=ubicacion.entity.js.map

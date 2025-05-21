@@ -12,6 +12,7 @@ export declare class LibroService {
     findOne(id: number): Promise<Libro>;
     findByTitulo(titulo: string): Promise<Libro[]>;
     findByISBN(isbn: string): Promise<Libro>;
+    findByIdioma(idioma: string): Promise<Libro[]>;
     findByAutor(autorId: number): Promise<Libro[]>;
     findByCategoria(categoriaId: number): Promise<Libro[]>;
     update(id: number, updateLibroDto: UpdateLibroDto): Promise<Libro>;

@@ -29,10 +29,13 @@ export class LibroController {
   @Get()
   async findAll(
     @Query('titulo') titulo?: string,
-    @Query('isbn') isbn?: string,
+    @Query('idioma') idioma?: string,
   ): Promise<Libro[]> {
     if (titulo) {
       return this.libroService.findByTitulo(titulo);
+    }
+    if (idioma) {
+      return this.libroService.findByIdioma(idioma);
     }
 
     return this.libroService.findAll();

@@ -3,25 +3,25 @@ import { Prestamo } from '../../prestamos/entities/prestamo.entity';
 
 @Entity({ name: 'USUARIOS' })
 export class Usuario {
-  @PrimaryGeneratedColumn({ name: 'usuario_id' })
+  @PrimaryGeneratedColumn({ name: 'USUARIO_ID' })
   id: number;
 
-  @Column({ name: 'nombre', length: 50 })
+  @Column({ name: 'NOMBRE', length: 50 })
   nombre: string;
 
-  @Column({ name: 'apellido', length: 50 })
+  @Column({ name: 'APELLIDO', length: 50 })
   apellido: string;
 
-  @Column({ name: 'email', length: 100, unique: true })
+  @Column({ name: 'EMAIL', length: 100, unique: true })
   email: string;
 
-  @Column({ name: 'telefono', length: 20, nullable: true })
+  @Column({ name: 'TELEFONO', length: 20, nullable: true })
   telefono: string;
 
-  @Column({ name: 'tipo_usuario', length: 15 })
+  @Column({ name: 'TIPO_USUARIO', length: 15 })
   tipoUsuario: string;
 
-  @Column({ name: 'fecha_registro', type: 'date' })
+  @Column({ name: 'FECHA_REGISTRO', type: 'date', nullable: true })
   fechaRegistro: Date;
 
   @OneToMany(() => Prestamo, (prestamo) => prestamo.usuario)

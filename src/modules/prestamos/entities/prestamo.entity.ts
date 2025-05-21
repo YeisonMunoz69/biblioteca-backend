@@ -8,43 +8,39 @@ import {
 } from 'typeorm';
 import { Usuario } from '../../usuarios/entities/usuario.entity';
 import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
-import { Libro } from '../../libros/entities/libro.entity';
 import { HistorialPrestamo } from '../../historial-prestamos/entities/historial-prestamo.entity';
 
-@Entity({ name: 'Prestamos' })
+@Entity({ name: 'PRESTAMOS' })
 export class Prestamo {
-  @PrimaryGeneratedColumn({ name: 'prestamo_id' })
+  @PrimaryGeneratedColumn({ name: 'PRESTAMO_ID' })
   id: number;
 
-  @Column({ name: 'usuario_id' })
+  @Column({ name: 'USUARIO_ID' })
   usuarioId: number;
 
-  @Column({ name: 'ejemplar_id' })
+  @Column({ name: 'EJEMPLAR_ID' })
   ejemplarId: number;
 
-  @Column({ name: 'fecha_prestamo', type: 'date' })
+  @Column({ name: 'FECHA_PRESTAMO', type: 'date' })
   fechaPrestamo: Date;
 
-  @Column({ name: 'fecha_devolucion_prevista', type: 'date' })
+  @Column({ name: 'FECHA_DEVOLUCION_PREVISTA', type: 'date' })
   fechaDevolucionPrevista: Date;
 
-  @Column({ name: 'fecha_devolucion_real', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_DEVOLUCION_REAL', type: 'date', nullable: true })
   fechaDevolucionReal: Date;
 
-  @Column({ name: 'estado', length: 10 })
+  @Column({ name: 'ESTADO', length: 10 })
   estado: string;
-
-  @OneToMany(() => Libro, (libro) => libro.editorial)
-  libros: Libro[];
 
   @OneToMany(() => HistorialPrestamo, (historial) => historial.prestamo)
   historiales: HistorialPrestamo[];
 
   @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'usuario_id' })
+  @JoinColumn({ name: 'USUARIO_ID' })
   usuario: Usuario;
 
   @ManyToOne(() => Ejemplar)
-  @JoinColumn({ name: 'ejemplar_id' })
+  @JoinColumn({ name: 'EJEMPLAR_ID' })
   ejemplar: Ejemplar;
 }

@@ -24,9 +24,12 @@ let LibroController = class LibroController {
     async create(createLibroDto) {
         return this.libroService.create(createLibroDto);
     }
-    async findAll(titulo, isbn) {
+    async findAll(titulo, idioma) {
         if (titulo) {
             return this.libroService.findByTitulo(titulo);
+        }
+        if (idioma) {
+            return this.libroService.findByIdioma(idioma);
         }
         return this.libroService.findAll();
     }
@@ -61,7 +64,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(),
     __param(0, (0, common_1.Query)('titulo')),
-    __param(1, (0, common_1.Query)('isbn')),
+    __param(1, (0, common_1.Query)('idioma')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)

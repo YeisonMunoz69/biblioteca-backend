@@ -27,11 +27,47 @@ export class PrestamoService {
     // Crear el préstamo con los datos básicos
     const prestamo = this.prestamoRepository.create({
       ...createPrestamoDto,
-      fechaPrestamo: createPrestamoDto.fechaPrestamo
-        ? new Date(createPrestamoDto.fechaPrestamo)
-        : new Date(),
       estado: 'activo', // Estado inicial
     });
+
+    // Procesar la fecha de préstamo
+    if (createPrestamoDto.fechaPrestamo) {
+      try {
+        const fecha = new Date(createPrestamoDto.fechaPrestamo);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        prestamo.fechaPrestamo = fecha;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaPrestamo',
+        );
+      }
+    } else {
+      // Si no se proporciona fecha, usar la fecha actual
+      prestamo.fechaPrestamo = new Date();
+    }
+
+    // Procesar la fecha de devolución prevista si está presente
+    if (createPrestamoDto.fechaDevolucionPrevista) {
+      try {
+        const fecha = new Date(createPrestamoDto.fechaDevolucionPrevista);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        prestamo.fechaDevolucionPrevista = fecha;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaDevolucionPrevista',
+        );
+      }
+    }
 
     return this.prestamoRepository.save(prestamo);
   }
@@ -72,20 +108,77 @@ export class PrestamoService {
   ): Promise<Prestamo> {
     const prestamo = await this.findOne(id);
 
-    // Convertir fechas si es necesario
-    if (updatePrestamoDto.fechaPrestamo) {
-      updatePrestamoDto.fechaPrestamo = new Date(
-        updatePrestamoDto.fechaPrestamo,
-      );
+    // Crear una copia del DTO para no modificar el original
+    const dtoCopy = { ...updatePrestamoDto };
+
+    // Procesar fechaPrestamo si está presente
+    if (dtoCopy.fechaPrestamo) {
+      try {
+        const fecha = new Date(dtoCopy.fechaPrestamo);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        // Asignar directamente al prestamo
+        prestamo.fechaPrestamo = fecha;
+
+        // Eliminar del DTO para evitar doble procesamiento
+        delete dtoCopy.fechaPrestamo;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaPrestamo',
+        );
+      }
     }
 
-    if (updatePrestamoDto.fechaDevolucionReal) {
-      updatePrestamoDto.fechaDevolucionReal = new Date(
-        updatePrestamoDto.fechaDevolucionReal,
-      );
+    // Procesar fechaDevolucionPrevista si está presente
+    if (dtoCopy.fechaDevolucionPrevista) {
+      try {
+        const fecha = new Date(dtoCopy.fechaDevolucionPrevista);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        // Asignar directamente al prestamo
+        prestamo.fechaDevolucionPrevista = fecha;
+
+        // Eliminar del DTO para evitar doble procesamiento
+        delete dtoCopy.fechaDevolucionPrevista;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaDevolucionPrevista',
+        );
+      }
     }
 
-    this.prestamoRepository.merge(prestamo, updatePrestamoDto);
+    // Procesar fechaDevolucionReal si está presente
+    if (dtoCopy.fechaDevolucionReal) {
+      try {
+        const fecha = new Date(dtoCopy.fechaDevolucionReal);
+
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
+
+        // Asignar directamente al prestamo
+        prestamo.fechaDevolucionReal = fecha;
+
+        // Eliminar del DTO para evitar doble procesamiento
+        delete dtoCopy.fechaDevolucionReal;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaDevolucionReal',
+        );
+      }
+    }
+
+    // Mezclar el resto de los cambios
+    this.prestamoRepository.merge(prestamo, dtoCopy);
     return this.prestamoRepository.save(prestamo);
   }
 
@@ -100,16 +193,47 @@ export class PrestamoService {
       throw new BadRequestException('Este préstamo ya ha sido devuelto');
     }
 
-    // Establecer la fecha de devolución real
-    prestamo.fechaDevolucionReal = devolverPrestamoDto.fechaDevolucionReal
-      ? new Date(devolverPrestamoDto.fechaDevolucionReal)
-      : new Date();
+    // Procesar la fecha de devolución real
+    if (devolverPrestamoDto.fechaDevolucionReal) {
+      try {
+        const fecha = new Date(devolverPrestamoDto.fechaDevolucionReal);
 
-    // Los triggers en la base de datos se encargarán de:
-    // 1. Actualizar el estado del préstamo a 'devuelto'
-    // 2. Actualizar el estado del ejemplar a 'disponible'
-    // 3. Registrar el cambio en el historial
+        // Verificar que la fecha sea válida
+        if (isNaN(fecha.getTime())) {
+          throw new Error('Fecha inválida');
+        }
 
+        prestamo.fechaDevolucionReal = fecha;
+      } catch (error) {
+        throw new BadRequestException(
+          'Formato de fecha inválido para fechaDevolucionReal',
+        );
+      }
+    } else {
+      // Si no se proporciona fecha, usar la fecha actual
+      prestamo.fechaDevolucionReal = new Date();
+    }
+
+    // Establecer el estado del préstamo como 'devuelto'
+    prestamo.estado = 'devuelto';
+
+    // Buscar el ejemplar asociado y actualizarlo a 'disponible'
+    const ejemplar = await this.ejemplarRepository.findOne({
+      where: { id: prestamo.ejemplarId },
+    });
+
+    if (ejemplar) {
+      // Cambiar el estado del ejemplar a 'disponible'
+      ejemplar.estado = 'disponible';
+      // Guardar el ejemplar actualizado
+      await this.ejemplarRepository.save(ejemplar);
+    } else {
+      throw new NotFoundException(
+        `No se encontró el ejemplar con ID ${prestamo.ejemplarId}`,
+      );
+    }
+
+    // Guardar el préstamo actualizado
     return this.prestamoRepository.save(prestamo);
   }
 

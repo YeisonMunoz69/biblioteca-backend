@@ -10,6 +10,9 @@ async function bootstrap() {
         whitelist: true,
         forbidNonWhitelisted: true,
         transform: true,
+        transformOptions: {
+            enableImplicitConversion: true,
+        },
     }));
     app.useGlobalFilters(new http_exception_filter_1.HttpExceptionFilter());
     app.setGlobalPrefix('api');

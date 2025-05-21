@@ -23,7 +23,13 @@ export class AutorController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() createAutorDto: CreateAutorDto): Promise<Autor> {
-    return this.autorService.create(createAutorDto);
+    console.log('Datos recibidos:', JSON.stringify(createAutorDto));
+    try {
+      return await this.autorService.create(createAutorDto);
+    } catch (error) {
+      console.error('Error al crear autor:', error);
+      throw error;
+    }
   }
 
   @Get()

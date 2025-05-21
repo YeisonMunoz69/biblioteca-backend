@@ -17,36 +17,36 @@ let Ejemplar = class Ejemplar {
 };
 exports.Ejemplar = Ejemplar;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'ejemplar_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'EJEMPLAR_ID' }),
     __metadata("design:type", Number)
 ], Ejemplar.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'libro_id' }),
+    (0, typeorm_1.Column)({ name: 'LIBRO_ID' }),
     __metadata("design:type", Number)
 ], Ejemplar.prototype, "libroId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'estado', length: 15 }),
+    (0, typeorm_1.Column)({ name: 'ESTADO', length: 15 }),
     __metadata("design:type", String)
 ], Ejemplar.prototype, "estado", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'ubicacion_id', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'UBICACION_ID', nullable: true }),
     __metadata("design:type", Number)
 ], Ejemplar.prototype, "ubicacionId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'fecha_adquisicion', type: 'date', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'FECHA_ADQUISICION', type: 'date', nullable: true }),
     __metadata("design:type", Date)
 ], Ejemplar.prototype, "fechaAdquisicion", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => libro_entity_1.Libro),
-    (0, typeorm_1.JoinColumn)({ name: 'libro_id' }),
+    (0, typeorm_1.JoinColumn)({ name: 'LIBRO_ID' }),
     __metadata("design:type", libro_entity_1.Libro)
 ], Ejemplar.prototype, "libro", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => ubicacion_entity_1.Ubicacion),
-    (0, typeorm_1.JoinColumn)({ name: 'ubicacion_id' }),
+    (0, typeorm_1.JoinColumn)({ name: 'UBICACION_ID' }),
     __metadata("design:type", ubicacion_entity_1.Ubicacion)
 ], Ejemplar.prototype, "ubicacion", void 0);
 exports.Ejemplar = Ejemplar = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Ejemplares' })
+    (0, typeorm_1.Entity)({ name: 'EJEMPLARES' })
 ], Ejemplar);
 //# sourceMappingURL=ejemplar.entity.js.map

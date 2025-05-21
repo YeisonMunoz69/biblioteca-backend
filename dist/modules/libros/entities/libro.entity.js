@@ -19,20 +19,20 @@ let Libro = class Libro {
 };
 exports.Libro = Libro;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'libro_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'LIBRO_ID' }),
     __metadata("design:type", Number)
 ], Libro.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'titulo', length: 200 }),
+    (0, typeorm_1.Column)({ name: 'TITULO', length: 200 }),
     __metadata("design:type", String)
 ], Libro.prototype, "titulo", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'isbn', length: 20, nullable: true, unique: true }),
+    (0, typeorm_1.Column)({ name: 'ISBN', length: 20, nullable: true, unique: true }),
     __metadata("design:type", String)
 ], Libro.prototype, "isbn", void 0);
 __decorate([
     (0, typeorm_1.Column)({
-        name: 'anio_publicacion',
+        name: 'ANIO_PUBLICACION',
         type: 'number',
         precision: 4,
         scale: 0,
@@ -41,15 +41,15 @@ __decorate([
     __metadata("design:type", Number)
 ], Libro.prototype, "anioPublicacion", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'editorial_id', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'EDITORIAL_ID', nullable: true }),
     __metadata("design:type", Number)
 ], Libro.prototype, "editorialId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'idioma', length: 30, nullable: true }),
+    (0, typeorm_1.Column)({ name: 'IDIOMA', length: 30, nullable: true }),
     __metadata("design:type", String)
 ], Libro.prototype, "idioma", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'descripcion', type: 'clob', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'DESCRIPCION', type: 'clob', nullable: true }),
     __metadata("design:type", String)
 ], Libro.prototype, "descripcion", void 0);
 __decorate([
@@ -58,40 +58,40 @@ __decorate([
 ], Libro.prototype, "ejemplares", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => editorial_entity_1.Editorial),
-    (0, typeorm_1.JoinColumn)({ name: 'editorial_id' }),
+    (0, typeorm_1.JoinColumn)({ name: 'EDITORIAL_ID' }),
     __metadata("design:type", editorial_entity_1.Editorial)
 ], Libro.prototype, "editorial", void 0);
 __decorate([
-    (0, typeorm_1.ManyToMany)(() => autor_entity_1.Autor),
+    (0, typeorm_1.ManyToMany)(() => autor_entity_1.Autor, (autor) => autor.libros),
     (0, typeorm_1.JoinTable)({
-        name: 'Libros_Autores',
+        name: 'LIBROS_AUTORES',
         joinColumn: {
-            name: 'libro_id',
+            name: 'LIBRO_ID',
             referencedColumnName: 'id',
         },
         inverseJoinColumn: {
-            name: 'autor_id',
+            name: 'AUTOR_ID',
             referencedColumnName: 'id',
         },
     }),
     __metadata("design:type", Array)
 ], Libro.prototype, "autores", void 0);
 __decorate([
-    (0, typeorm_1.ManyToMany)(() => categoria_entity_1.Categoria),
+    (0, typeorm_1.ManyToMany)(() => categoria_entity_1.Categoria, (categoria) => categoria.libros),
     (0, typeorm_1.JoinTable)({
-        name: 'Libros_Categorias',
+        name: 'LIBROS_CATEGORIAS',
         joinColumn: {
-            name: 'libro_id',
+            name: 'LIBRO_ID',
             referencedColumnName: 'id',
         },
         inverseJoinColumn: {
-            name: 'categoria_id',
+            name: 'CATEGORIA_ID',
             referencedColumnName: 'id',
         },
     }),
     __metadata("design:type", Array)
 ], Libro.prototype, "categorias", void 0);
 exports.Libro = Libro = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Libros' })
+    (0, typeorm_1.Entity)({ name: 'LIBROS' })
 ], Libro);
 //# sourceMappingURL=libro.entity.js.map

@@ -11,18 +11,30 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AutorService = void 0;
 const common_1 = require("@nestjs/common");
+const autor_entity_1 = require("./entities/autor.entity");
 const autor_repository_1 = require("./repositories/autor.repository");
 let AutorService = class AutorService {
     constructor(autorRepository) {
         this.autorRepository = autorRepository;
     }
     async create(createAutorDto) {
-        const autor = this.autorRepository.create({
-            ...createAutorDto,
-            fechaNacimiento: createAutorDto.fechaNacimiento
-                ? new Date(createAutorDto.fechaNacimiento)
-                : null,
-        });
+        const autor = new autor_entity_1.Autor();
+        autor.nombre = createAutorDto.nombre;
+        autor.apellido = createAutorDto.apellido;
+        autor.nacionalidad = createAutorDto.nacionalidad;
+        if (createAutorDto.fechaNacimiento) {
+            try {
+                const fecha = new Date(createAutorDto.fechaNacimiento);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                fecha.setUTCHours(0, 0, 0, 0);
+                autor.fechaNacimiento = fecha;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaNacimiento');
+            }
+        }
         return this.autorRepository.save(autor);
     }
     async findAll() {
@@ -46,10 +58,22 @@ let AutorService = class AutorService {
     }
     async update(id, updateAutorDto) {
         const autor = await this.findOne(id);
-        if (updateAutorDto.fechaNacimiento) {
-            updateAutorDto.fechaNacimiento = new Date(updateAutorDto.fechaNacimiento);
+        const dtoCopy = { ...updateAutorDto };
+        if (dtoCopy.fechaNacimiento) {
+            try {
+                const fecha = new Date(dtoCopy.fechaNacimiento);
+                if (isNaN(fecha.getTime())) {
+                    throw new Error('Fecha inválida');
+                }
+                fecha.setUTCHours(0, 0, 0, 0);
+                autor.fechaNacimiento = fecha;
+                delete dtoCopy.fechaNacimiento;
+            }
+            catch (error) {
+                throw new common_1.BadRequestException('Formato de fecha inválido para fechaNacimiento');
+            }
         }
-        this.autorRepository.merge(autor, updateAutorDto);
+        this.autorRepository.merge(autor, dtoCopy);
         return this.autorRepository.save(autor);
     }
     async remove(id) {

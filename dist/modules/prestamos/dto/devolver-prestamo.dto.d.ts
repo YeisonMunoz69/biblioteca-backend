@@ -1,3 +1,3 @@
 export declare class DevolverPrestamoDto {
-    fechaDevolucionReal?: Date;
+    fechaDevolucionReal?: string;
 }

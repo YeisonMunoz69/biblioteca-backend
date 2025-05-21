@@ -13,19 +13,19 @@ import { Autor } from '../../autores/entities/autor.entity';
 import { Categoria } from '../../categorias/entities/categoria.entity';
 import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
 
-@Entity({ name: 'Libros' })
+@Entity({ name: 'LIBROS' })
 export class Libro {
-  @PrimaryGeneratedColumn({ name: 'libro_id' })
+  @PrimaryGeneratedColumn({ name: 'LIBRO_ID' })
   id: number;
 
-  @Column({ name: 'titulo', length: 200 })
+  @Column({ name: 'TITULO', length: 200 })
   titulo: string;
 
-  @Column({ name: 'isbn', length: 20, nullable: true, unique: true })
+  @Column({ name: 'ISBN', length: 20, nullable: true, unique: true })
   isbn: string;
 
   @Column({
-    name: 'anio_publicacion',
+    name: 'ANIO_PUBLICACION',
     type: 'number',
     precision: 4,
     scale: 0,
@@ -33,45 +33,45 @@ export class Libro {
   })
   anioPublicacion: number;
 
-  @Column({ name: 'editorial_id', nullable: true })
+  @Column({ name: 'EDITORIAL_ID', nullable: true })
   editorialId: number;
 
-  @Column({ name: 'idioma', length: 30, nullable: true })
+  @Column({ name: 'IDIOMA', length: 30, nullable: true })
   idioma: string;
 
-  @Column({ name: 'descripcion', type: 'clob', nullable: true })
+  @Column({ name: 'DESCRIPCION', type: 'clob', nullable: true })
   descripcion: string;
 
   @OneToMany(() => Ejemplar, (ejemplar) => ejemplar.libro)
   ejemplares: Ejemplar[];
 
   @ManyToOne(() => Editorial)
-  @JoinColumn({ name: 'editorial_id' })
+  @JoinColumn({ name: 'EDITORIAL_ID' })
   editorial: Editorial;
 
-  @ManyToMany(() => Autor)
+  @ManyToMany(() => Autor, (autor) => autor.libros)
   @JoinTable({
-    name: 'Libros_Autores',
+    name: 'LIBROS_AUTORES',
     joinColumn: {
-      name: 'libro_id',
+      name: 'LIBRO_ID',
       referencedColumnName: 'id',
     },
     inverseJoinColumn: {
-      name: 'autor_id',
+      name: 'AUTOR_ID',
       referencedColumnName: 'id',
     },
   })
   autores: Autor[];
 
-  @ManyToMany(() => Categoria)
+  @ManyToMany(() => Categoria, (categoria) => categoria.libros)
   @JoinTable({
-    name: 'Libros_Categorias',
+    name: 'LIBROS_CATEGORIAS',
     joinColumn: {
-      name: 'libro_id',
+      name: 'LIBRO_ID',
       referencedColumnName: 'id',
     },
     inverseJoinColumn: {
-      name: 'categoria_id',
+      name: 'CATEGORIA_ID',
       referencedColumnName: 'id',
     },
   })

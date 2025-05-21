@@ -81,6 +81,9 @@ let LibroService = class LibroService {
         }
         return libro;
     }
+    async findByIdioma(idioma) {
+        return this.libroRepository.findByIdioma(idioma);
+    }
     async findByAutor(autorId) {
         return this.libroRepository.findByAutor(autorId);
     }

@@ -1,3 +1,4 @@
+import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
 export declare class Ubicacion {
     id: number;
     edificio: string;
@@ -5,4 +6,5 @@ export declare class Ubicacion {
     seccion: string;
     estanteria: string;
     descripcion: string;
+    ejemplares: Ejemplar[];
 }

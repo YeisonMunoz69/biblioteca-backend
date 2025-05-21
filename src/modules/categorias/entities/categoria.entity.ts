@@ -9,22 +9,22 @@ import {
 } from 'typeorm';
 import { Libro } from '../../libros/entities/libro.entity';
 
-@Entity({ name: 'Categorias' })
+@Entity({ name: 'CATEGORIAS' })
 export class Categoria {
-  @PrimaryGeneratedColumn({ name: 'categoria_id' })
+  @PrimaryGeneratedColumn({ name: 'CATEGORIA_ID' })
   id: number;
 
-  @Column({ name: 'nombre', length: 100 })
+  @Column({ name: 'NOMBRE', length: 100 })
   nombre: string;
 
-  @Column({ name: 'descripcion', type: 'clob', nullable: true })
+  @Column({ name: 'DESCRIPCION', type: 'clob', nullable: true })
   descripcion: string;
 
-  @Column({ name: 'categoria_padre_id', nullable: true })
+  @Column({ name: 'CATEGORIA_PADRE_ID', nullable: true })
   categoriaPadreId: number;
 
   @ManyToOne(() => Categoria)
-  @JoinColumn({ name: 'categoria_padre_id' })
+  @JoinColumn({ name: 'CATEGORIA_PADRE_ID' })
   categoriaPadre: Categoria;
 
   @OneToMany(() => Categoria, (categoria) => categoria.categoriaPadre)

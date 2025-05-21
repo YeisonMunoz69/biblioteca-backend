@@ -16,24 +16,24 @@ let Categoria = class Categoria {
 };
 exports.Categoria = Categoria;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'categoria_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'CATEGORIA_ID' }),
     __metadata("design:type", Number)
 ], Categoria.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'nombre', length: 100 }),
+    (0, typeorm_1.Column)({ name: 'NOMBRE', length: 100 }),
     __metadata("design:type", String)
 ], Categoria.prototype, "nombre", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'descripcion', type: 'clob', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'DESCRIPCION', type: 'clob', nullable: true }),
     __metadata("design:type", String)
 ], Categoria.prototype, "descripcion", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'categoria_padre_id', nullable: true }),
+    (0, typeorm_1.Column)({ name: 'CATEGORIA_PADRE_ID', nullable: true }),
     __metadata("design:type", Number)
 ], Categoria.prototype, "categoriaPadreId", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => Categoria),
-    (0, typeorm_1.JoinColumn)({ name: 'categoria_padre_id' }),
+    (0, typeorm_1.JoinColumn)({ name: 'CATEGORIA_PADRE_ID' }),
     __metadata("design:type", Categoria)
 ], Categoria.prototype, "categoriaPadre", void 0);
 __decorate([
@@ -45,6 +45,6 @@ __decorate([
     __metadata("design:type", Array)
 ], Categoria.prototype, "libros", void 0);
 exports.Categoria = Categoria = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Categorias' })
+    (0, typeorm_1.Entity)({ name: 'CATEGORIAS' })
 ], Categoria);
 //# sourceMappingURL=categoria.entity.js.map

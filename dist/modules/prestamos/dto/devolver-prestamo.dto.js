@@ -11,14 +11,12 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.DevolverPrestamoDto = void 0;
 const class_validator_1 = require("class-validator");
-const class_transformer_1 = require("class-transformer");
 class DevolverPrestamoDto {
 }
 exports.DevolverPrestamoDto = DevolverPrestamoDto;
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsISO8601)({ strict: true }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
-    (0, class_transformer_1.Type)(() => Date),
-    __metadata("design:type", Date)
+    (0, class_validator_1.IsISO8601)({ strict: false }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
+    __metadata("design:type", String)
 ], DevolverPrestamoDto.prototype, "fechaDevolucionReal", void 0);
 //# sourceMappingURL=devolver-prestamo.dto.js.map

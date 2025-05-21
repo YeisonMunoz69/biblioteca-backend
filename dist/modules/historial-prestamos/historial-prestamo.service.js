@@ -20,7 +20,7 @@ let HistorialPrestamoService = class HistorialPrestamoService {
     async findAll() {
         return this.historialRepository.find({
             order: { fechaCambio: 'DESC' },
-            relations: ['prestamo', 'usuario', 'ejemplar'],
+            relations: ['prestamo'],
         });
     }
     async findOne(id) {
@@ -60,7 +60,7 @@ let HistorialPrestamoService = class HistorialPrestamoService {
         return this.historialRepository.find({
             where,
             order: { fechaCambio: 'DESC' },
-            relations: ['prestamo', 'usuario', 'ejemplar'],
+            relations: ['prestamo'],
         });
     }
 };

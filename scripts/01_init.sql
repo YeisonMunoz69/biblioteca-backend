@@ -414,18 +414,47 @@ END;
 /
 
 -- 7. Trigger que actualiza el estado del ejemplar a 'disponible' cuando se devuelve un libro
-CREATE OR REPLACE TRIGGER trg_marcar_devolucion
+-- Crear una tabla temporal para almacenar acciones pendientes
+CREATE GLOBAL TEMPORARY TABLE temp_devoluciones (
+  prestamo_id NUMBER,
+  ejemplar_id NUMBER
+) ON COMMIT DELETE ROWS;
+
+-- Modificar el primer trigger para almacenar la información en la tabla temporal
+CREATE OR REPLACE TRIGGER trg_marcar_devolucion_part1
 AFTER UPDATE OF fecha_devolucion_real ON Prestamos
 FOR EACH ROW
 WHEN (NEW.fecha_devolucion_real IS NOT NULL AND OLD.fecha_devolucion_real IS NULL)
 BEGIN
+  -- Guardar los IDs en la tabla temporal
+  INSERT INTO temp_devoluciones (prestamo_id, ejemplar_id)
+  VALUES (:NEW.prestamo_id, :NEW.ejemplar_id);
+END;
+/
+
+-- Crear un segundo trigger que se ejecuta después de la sentencia para procesar las acciones
+CREATE OR REPLACE TRIGGER trg_marcar_devolucion_part2
+AFTER UPDATE OF fecha_devolucion_real ON Prestamos
+DECLARE
+  CURSOR c_devoluciones IS
+    SELECT prestamo_id, ejemplar_id
+    FROM temp_devoluciones;
+BEGIN
+  -- Procesar las acciones pendientes
+  FOR r IN c_devoluciones LOOP
+    -- Actualizar el estado del ejemplar
     UPDATE Ejemplares 
     SET estado = 'disponible' 
-    WHERE ejemplar_id = :NEW.ejemplar_id;
+    WHERE ejemplar_id = r.ejemplar_id;
     
+    -- Actualizar el estado del préstamo
     UPDATE Prestamos
     SET estado = 'devuelto'
-    WHERE prestamo_id = :NEW.prestamo_id;
+    WHERE prestamo_id = r.prestamo_id;
+  END LOOP;
+  
+  -- Limpiar la tabla temporal (aunque ON COMMIT DELETE ROWS debería hacerlo)
+  DELETE FROM temp_devoluciones;
 END;
 /
 
@@ -447,6 +476,7 @@ END;
 /
 
 -- 9. Trigger que registra un historial de cambios en los préstamos
+-- Modificación del trigger que registra historial de cambios
 CREATE OR REPLACE TRIGGER trg_historial_prestamos
 AFTER UPDATE OF estado ON Prestamos
 FOR EACH ROW
@@ -467,27 +497,64 @@ BEGIN
   -- Solo insertar si no existe un registro idéntico
   IF v_count = 0 THEN
     -- Obtener el siguiente valor de la secuencia
-    SELECT seq_historial_id.NEXTVAL INTO v_historial_id FROM dual;
+    BEGIN
+      SELECT seq_historial_id.NEXTVAL INTO v_historial_id FROM dual;
+    EXCEPTION 
+      WHEN OTHERS THEN
+        -- Si hay algún error con la secuencia, manejar el error
+        v_historial_id := NULL;
+        FOR r IN (SELECT MAX(historial_id) + 1 AS next_id FROM Historial_Prestamos) LOOP
+          v_historial_id := r.next_id;
+        END LOOP;
+        IF v_historial_id IS NULL THEN
+          v_historial_id := 1;
+        END IF;
+    END;
     
-    INSERT INTO Historial_Prestamos (
-        historial_id,
-        prestamo_id,
-        usuario_id,
-        ejemplar_id,
-        estado_anterior,
-        estado_nuevo,
-        fecha_cambio,
-        usuario_db
-    ) VALUES (
-        v_historial_id,
-        :NEW.prestamo_id,
-        :NEW.usuario_id,
-        :NEW.ejemplar_id,
-        :OLD.estado,
-        :NEW.estado,
-        SYSDATE,
-        USER
-    );
+    -- Intentar la inserción con el nuevo ID
+    BEGIN
+      INSERT INTO Historial_Prestamos (
+          historial_id,
+          prestamo_id,
+          usuario_id,
+          ejemplar_id,
+          estado_anterior,
+          estado_nuevo,
+          fecha_cambio,
+          usuario_db
+      ) VALUES (
+          v_historial_id,
+          :NEW.prestamo_id,
+          :NEW.usuario_id,
+          :NEW.ejemplar_id,
+          :OLD.estado,
+          :NEW.estado,
+          SYSDATE,
+          USER
+      );
+    EXCEPTION
+      WHEN DUP_VAL_ON_INDEX THEN
+        -- Si hay una violación de unicidad, incrementar el ID e intentar de nuevo
+        INSERT INTO Historial_Prestamos (
+            historial_id,
+            prestamo_id,
+            usuario_id,
+            ejemplar_id,
+            estado_anterior,
+            estado_nuevo,
+            fecha_cambio,
+            usuario_db
+        ) VALUES (
+            v_historial_id + 1,
+            :NEW.prestamo_id,
+            :NEW.usuario_id,
+            :NEW.ejemplar_id,
+            :OLD.estado,
+            :NEW.estado,
+            SYSDATE,
+            USER
+        );
+    END;
   END IF;
 END;
 /

@@ -30,6 +30,13 @@ let LibroRepository = class LibroRepository extends typeorm_1.Repository {
             where: { isbn: isbn },
         });
     }
+    async findByIdioma(idioma) {
+        return this.createQueryBuilder('libro')
+            .where('LOWER(libro.idioma) LIKE LOWER(:idioma)', {
+            idioma: `%${idioma}%`,
+        })
+            .getMany();
+    }
     async findByAutor(autorId) {
         return this.createQueryBuilder('libro')
             .innerJoin('libro.autores', 'autor')

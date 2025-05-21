@@ -6,7 +6,7 @@ export declare class LibroController {
     private readonly libroService;
     constructor(libroService: LibroService);
     create(createLibroDto: CreateLibroDto): Promise<Libro>;
-    findAll(titulo?: string, isbn?: string): Promise<Libro[]>;
+    findAll(titulo?: string, idioma?: string): Promise<Libro[]>;
     findByISBN(isbn: string): Promise<Libro>;
     findByAutor(autorId: number): Promise<Libro[]>;
     findByCategoria(categoriaId: number): Promise<Libro[]>;

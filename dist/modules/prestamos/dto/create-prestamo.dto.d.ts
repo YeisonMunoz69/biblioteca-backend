@@ -1,5 +1,7 @@
 export declare class CreatePrestamoDto {
     usuarioId: number;
     ejemplarId: number;
-    fechaPrestamo?: Date;
+    fechaPrestamo?: string;
+    fechaDevolucionPrevista?: string;
+    estado?: string;
 }

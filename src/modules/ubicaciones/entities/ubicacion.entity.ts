@@ -1,22 +1,26 @@
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
 
-@Entity({ name: 'Ubicaciones' })
+@Entity({ name: 'UBICACIONES' })
 export class Ubicacion {
-  @PrimaryGeneratedColumn({ name: 'ubicacion_id' })
+  @PrimaryGeneratedColumn({ name: 'UBICACION_ID' })
   id: number;
 
-  @Column({ name: 'edificio', length: 50 })
+  @Column({ name: 'EDIFICIO', length: 50 })
   edificio: string;
 
-  @Column({ name: 'piso', length: 20, nullable: true })
+  @Column({ name: 'PISO', length: 20, nullable: true })
   piso: string;
 
-  @Column({ name: 'seccion', length: 50, nullable: true })
+  @Column({ name: 'SECCION', length: 50, nullable: true })
   seccion: string;
 
-  @Column({ name: 'estanteria', length: 50, nullable: true })
+  @Column({ name: 'ESTANTERIA', length: 50, nullable: true })
   estanteria: string;
 
-  @Column({ name: 'descripcion', type: 'clob', nullable: true })
+  @Column({ name: 'DESCRIPCION', type: 'clob', nullable: true })
   descripcion: string;
+
+  @OneToMany(() => Ejemplar, (ejemplar) => ejemplar.ubicacion)
+  ejemplares: Ejemplar[];
 }

@@ -8,28 +8,28 @@ import {
 import { Libro } from '../../libros/entities/libro.entity';
 import { Ubicacion } from '../../ubicaciones/entities/ubicacion.entity';
 
-@Entity({ name: 'Ejemplares' })
+@Entity({ name: 'EJEMPLARES' })
 export class Ejemplar {
-  @PrimaryGeneratedColumn({ name: 'ejemplar_id' })
+  @PrimaryGeneratedColumn({ name: 'EJEMPLAR_ID' })
   id: number;
 
-  @Column({ name: 'libro_id' })
+  @Column({ name: 'LIBRO_ID' })
   libroId: number;
 
-  @Column({ name: 'estado', length: 15 })
+  @Column({ name: 'ESTADO', length: 15 })
   estado: string;
 
-  @Column({ name: 'ubicacion_id', nullable: true })
+  @Column({ name: 'UBICACION_ID', nullable: true })
   ubicacionId: number;
 
-  @Column({ name: 'fecha_adquisicion', type: 'date', nullable: true })
+  @Column({ name: 'FECHA_ADQUISICION', type: 'date', nullable: true })
   fechaAdquisicion: Date;
 
   @ManyToOne(() => Libro)
-  @JoinColumn({ name: 'libro_id' })
+  @JoinColumn({ name: 'LIBRO_ID' })
   libro: Libro;
 
   @ManyToOne(() => Ubicacion)
-  @JoinColumn({ name: 'ubicacion_id' })
+  @JoinColumn({ name: 'UBICACION_ID' })
   ubicacion: Ubicacion;
 }

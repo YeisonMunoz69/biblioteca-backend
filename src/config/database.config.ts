@@ -4,24 +4,18 @@ import { DefaultNamingStrategy, NamingStrategyInterface } from 'typeorm';
 
 dotenv.config();
 
-// Crear una estrategia de nombres personalizada extendiendo la estrategia por defecto
+// Definir una estrategia de nombres completa basada en DefaultNamingStrategy
 class CustomNamingStrategy
   extends DefaultNamingStrategy
   implements NamingStrategyInterface
 {
-  tableName(className: string, customName: string): string {
-    return customName ? customName : className;
+  tableName(targetName: string, userSpecifiedName: string): string {
+    return userSpecifiedName ? userSpecifiedName : targetName;
   }
 
-  columnName(
-    propertyName: string,
-    customName: string,
-    embeddedPrefixes: string[],
-  ): string {
+  columnName(propertyName: string, customName: string): string {
     return customName ? customName : propertyName;
   }
-
-  // Los demás métodos son heredados de DefaultNamingStrategy
 }
 
 export const databaseConfig: TypeOrmModuleOptions = {
@@ -35,13 +29,16 @@ export const databaseConfig: TypeOrmModuleOptions = {
   synchronize: false,
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   logging: process.env.NODE_ENV === 'development',
-  // Añadir estas opciones:
-  schema: process.env.ORACLE_USER || 'system', // Utilizar el esquema del usuario
-  entityPrefix: '', // No añadir prefijo
-  // Utilizar la estrategia de nombres personalizada
+
+  // Importante: NO usar 'schema' si las tablas están directamente en el esquema del usuario
+  // schema: process.env.ORACLE_USER || 'system',
+
+  // Configuración crítica para Oracle
+  entitySkipConstructor: true,
+  // Usar la estrategia de nombres personalizada que extiende de la estrategia predeterminada
   namingStrategy: new CustomNamingStrategy(),
-  // Configuración adicional para conexión
   extra: {
+    // Ajustar la configuración de Oracle
     poolTimeout: 10,
     connectTimeout: 10000,
   },

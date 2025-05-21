@@ -17,40 +17,38 @@ let HttpExceptionFilter = class HttpExceptionFilter {
             ? exception.getStatus()
             : common_1.HttpStatus.INTERNAL_SERVER_ERROR;
         let message = 'Error interno del servidor';
+        let errors = null;
         if (exception instanceof common_1.HttpException) {
+            const exceptionResponse = exception.getResponse();
             message = exception.message;
+            if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
+                if ('message' in exceptionResponse) {
+                    if (Array.isArray(exceptionResponse['message'])) {
+                        errors = exceptionResponse['message'];
+                        message = 'Errores de validación';
+                    }
+                    else if (typeof exceptionResponse['message'] === 'string') {
+                        message = exceptionResponse['message'];
+                    }
+                }
+            }
         }
         else if (exception instanceof Error) {
             message = exception.message;
+            console.error('Error detallado:', exception.stack);
         }
         const errorCode = exception['code'] || exception['errorNum'];
         if (errorCode) {
-            if (errorCode === 'ORA-20001') {
-                message = 'No se puede prestar un ejemplar que no está disponible';
-                status = common_1.HttpStatus.BAD_REQUEST;
-            }
-            else if (errorCode === 'ORA-20002') {
-                message = 'El usuario ha alcanzado el límite de préstamos permitidos';
-                status = common_1.HttpStatus.BAD_REQUEST;
-            }
-            else if (errorCode === 'ORA-20003' ||
-                errorCode === 'ORA-20004' ||
-                errorCode === 'ORA-20005') {
-                message = 'ISBN no válido';
-                status = common_1.HttpStatus.BAD_REQUEST;
-            }
-            else if (errorCode === 'ORA-20006') {
-                message =
-                    'No se puede eliminar un libro que tiene ejemplares asociados';
-                status = common_1.HttpStatus.BAD_REQUEST;
-            }
         }
-        response.status(status).json({
+        const responseBody = {
             statusCode: status,
             timestamp: new Date().toISOString(),
             path: request.url,
             message,
-        });
+            errors,
+        };
+        Object.keys(responseBody).forEach((key) => responseBody[key] === null && delete responseBody[key]);
+        response.status(status).json(responseBody);
     }
 };
 exports.HttpExceptionFilter = HttpExceptionFilter;

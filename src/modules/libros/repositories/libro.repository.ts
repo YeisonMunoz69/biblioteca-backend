@@ -22,6 +22,14 @@ export class LibroRepository extends Repository<Libro> {
     });
   }
 
+  async findByIdioma(idioma: string): Promise<Libro[]> {
+    return this.createQueryBuilder('libro')
+      .where('LOWER(libro.idioma) LIKE LOWER(:idioma)', {
+        idioma: `%${idioma}%`,
+      })
+      .getMany();
+  }
+
   async findByAutor(autorId: number): Promise<Libro[]> {
     return this.createQueryBuilder('libro')
       .innerJoin('libro.autores', 'autor')

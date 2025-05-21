@@ -25,9 +25,8 @@ export class CreateEjemplarDto {
 
   @IsOptional()
   @IsISO8601(
-    { strict: true },
+    { strict: false },
     { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' },
   )
-  @Type(() => Date)
-  fechaAdquisicion?: Date;
+  fechaAdquisicion?: string;
 }

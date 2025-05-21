@@ -100,6 +100,10 @@ export class LibroService {
     return libro;
   }
 
+  async findByIdioma(idioma: string): Promise<Libro[]> {
+    return this.libroRepository.findByIdioma(idioma);
+  }
+
   async findByAutor(autorId: number): Promise<Libro[]> {
     return this.libroRepository.findByAutor(autorId);
   }

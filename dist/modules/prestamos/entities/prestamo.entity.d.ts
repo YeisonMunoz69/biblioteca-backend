@@ -1,6 +1,5 @@
 import { Usuario } from '../../usuarios/entities/usuario.entity';
 import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
-import { Libro } from '../../libros/entities/libro.entity';
 import { HistorialPrestamo } from '../../historial-prestamos/entities/historial-prestamo.entity';
 export declare class Prestamo {
     id: number;
@@ -10,7 +9,6 @@ export declare class Prestamo {
     fechaDevolucionPrevista: Date;
     fechaDevolucionReal: Date;
     estado: string;
-    libros: Libro[];
     historiales: HistorialPrestamo[];
     usuario: Usuario;
     ejemplar: Ejemplar;

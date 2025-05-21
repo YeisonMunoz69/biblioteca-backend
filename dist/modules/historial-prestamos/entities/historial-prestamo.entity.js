@@ -12,59 +12,47 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.HistorialPrestamo = void 0;
 const typeorm_1 = require("typeorm");
 const prestamo_entity_1 = require("../../prestamos/entities/prestamo.entity");
-const usuario_entity_1 = require("../../usuarios/entities/usuario.entity");
-const ejemplar_entity_1 = require("../../ejemplares/entities/ejemplar.entity");
 let HistorialPrestamo = class HistorialPrestamo {
 };
 exports.HistorialPrestamo = HistorialPrestamo;
 __decorate([
-    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'historial_id' }),
+    (0, typeorm_1.PrimaryGeneratedColumn)({ name: 'HISTORIAL_ID' }),
     __metadata("design:type", Number)
 ], HistorialPrestamo.prototype, "id", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'prestamo_id' }),
+    (0, typeorm_1.Column)({ name: 'PRESTAMO_ID' }),
     __metadata("design:type", Number)
 ], HistorialPrestamo.prototype, "prestamoId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'usuario_id' }),
+    (0, typeorm_1.Column)({ name: 'USUARIO_ID' }),
     __metadata("design:type", Number)
 ], HistorialPrestamo.prototype, "usuarioId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'ejemplar_id' }),
+    (0, typeorm_1.Column)({ name: 'EJEMPLAR_ID' }),
     __metadata("design:type", Number)
 ], HistorialPrestamo.prototype, "ejemplarId", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'estado_anterior', length: 10 }),
+    (0, typeorm_1.Column)({ name: 'ESTADO_ANTERIOR', length: 10 }),
     __metadata("design:type", String)
 ], HistorialPrestamo.prototype, "estadoAnterior", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'estado_nuevo', length: 10 }),
+    (0, typeorm_1.Column)({ name: 'ESTADO_NUEVO', length: 10 }),
     __metadata("design:type", String)
 ], HistorialPrestamo.prototype, "estadoNuevo", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'fecha_cambio', type: 'date' }),
+    (0, typeorm_1.Column)({ name: 'FECHA_CAMBIO', type: 'date' }),
     __metadata("design:type", Date)
 ], HistorialPrestamo.prototype, "fechaCambio", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ name: 'usuario_db', length: 30 }),
+    (0, typeorm_1.Column)({ name: 'USUARIO_DB', length: 30 }),
     __metadata("design:type", String)
 ], HistorialPrestamo.prototype, "usuarioDb", void 0);
 __decorate([
-    (0, typeorm_1.ManyToOne)(() => prestamo_entity_1.Prestamo),
-    (0, typeorm_1.JoinColumn)({ name: 'prestamo_id' }),
+    (0, typeorm_1.ManyToOne)(() => prestamo_entity_1.Prestamo, (prestamo) => prestamo.historiales),
+    (0, typeorm_1.JoinColumn)({ name: 'PRESTAMO_ID' }),
     __metadata("design:type", prestamo_entity_1.Prestamo)
 ], HistorialPrestamo.prototype, "prestamo", void 0);
-__decorate([
-    (0, typeorm_1.ManyToOne)(() => usuario_entity_1.Usuario),
-    (0, typeorm_1.JoinColumn)({ name: 'usuario_id' }),
-    __metadata("design:type", usuario_entity_1.Usuario)
-], HistorialPrestamo.prototype, "usuario", void 0);
-__decorate([
-    (0, typeorm_1.ManyToOne)(() => ejemplar_entity_1.Ejemplar),
-    (0, typeorm_1.JoinColumn)({ name: 'ejemplar_id' }),
-    __metadata("design:type", ejemplar_entity_1.Ejemplar)
-], HistorialPrestamo.prototype, "ejemplar", void 0);
 exports.HistorialPrestamo = HistorialPrestamo = __decorate([
-    (0, typeorm_1.Entity)({ name: 'Historial_Prestamos' })
+    (0, typeorm_1.Entity)({ name: 'HISTORIAL_PRESTAMOS' })
 ], HistorialPrestamo);
 //# sourceMappingURL=historial-prestamo.entity.js.map

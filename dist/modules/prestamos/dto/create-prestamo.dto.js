@@ -29,8 +29,19 @@ __decorate([
 ], CreatePrestamoDto.prototype, "ejemplarId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
-    (0, class_validator_1.IsISO8601)({ strict: true }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
-    (0, class_transformer_1.Type)(() => Date),
-    __metadata("design:type", Date)
+    (0, class_validator_1.IsISO8601)({ strict: false }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
+    __metadata("design:type", String)
 ], CreatePrestamoDto.prototype, "fechaPrestamo", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsISO8601)({ strict: false }, { message: 'La fecha debe estar en formato ISO (YYYY-MM-DD)' }),
+    __metadata("design:type", String)
+], CreatePrestamoDto.prototype, "fechaDevolucionPrevista", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsEnum)(['activo', 'atrasado', 'devuelto'], {
+        message: 'El estado debe ser: activo, atrasado o devuelto',
+    }),
+    __metadata("design:type", String)
+], CreatePrestamoDto.prototype, "estado", void 0);
 //# sourceMappingURL=create-prestamo.dto.js.map

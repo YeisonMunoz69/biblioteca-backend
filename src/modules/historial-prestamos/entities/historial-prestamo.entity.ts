@@ -6,44 +6,34 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Prestamo } from '../../prestamos/entities/prestamo.entity';
-import { Usuario } from '../../usuarios/entities/usuario.entity';
-import { Ejemplar } from '../../ejemplares/entities/ejemplar.entity';
 
-@Entity({ name: 'Historial_Prestamos' })
+@Entity({ name: 'HISTORIAL_PRESTAMOS' })
 export class HistorialPrestamo {
-  @PrimaryGeneratedColumn({ name: 'historial_id' })
+  @PrimaryGeneratedColumn({ name: 'HISTORIAL_ID' })
   id: number;
 
-  @Column({ name: 'prestamo_id' })
+  @Column({ name: 'PRESTAMO_ID' })
   prestamoId: number;
 
-  @Column({ name: 'usuario_id' })
+  @Column({ name: 'USUARIO_ID' })
   usuarioId: number;
 
-  @Column({ name: 'ejemplar_id' })
+  @Column({ name: 'EJEMPLAR_ID' })
   ejemplarId: number;
 
-  @Column({ name: 'estado_anterior', length: 10 })
+  @Column({ name: 'ESTADO_ANTERIOR', length: 10 })
   estadoAnterior: string;
 
-  @Column({ name: 'estado_nuevo', length: 10 })
+  @Column({ name: 'ESTADO_NUEVO', length: 10 })
   estadoNuevo: string;
 
-  @Column({ name: 'fecha_cambio', type: 'date' })
+  @Column({ name: 'FECHA_CAMBIO', type: 'date' })
   fechaCambio: Date;
 
-  @Column({ name: 'usuario_db', length: 30 })
+  @Column({ name: 'USUARIO_DB', length: 30 })
   usuarioDb: string;
 
-  @ManyToOne(() => Prestamo)
-  @JoinColumn({ name: 'prestamo_id' })
+  @ManyToOne(() => Prestamo, (prestamo) => prestamo.historiales)
+  @JoinColumn({ name: 'PRESTAMO_ID' })
   prestamo: Prestamo;
-
-  @ManyToOne(() => Usuario)
-  @JoinColumn({ name: 'usuario_id' })
-  usuario: Usuario;
-
-  @ManyToOne(() => Ejemplar)
-  @JoinColumn({ name: 'ejemplar_id' })
-  ejemplar: Ejemplar;
 }
