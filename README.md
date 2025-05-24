@@ -35,7 +35,7 @@ Este proyecto implementa un sistema de gestión completo para una biblioteca uni
 
 4. Iniciar la base de datos Oracle con Docker, una sola vez por proyecto:
   docker-compose up -d
-  # Este comando ejecutará tu script directamente en la base de datos
+  # Este comando ejecutará tu script directamente en la base de datos si usas MACOS
   docker exec -it Oracle18C sqlplus system/oracle@//localhost:1521/XEPDB1 @/opt/oracle/scripts/startup/01_init.sql
 
 5. Iniciar el servidor de desarrollo:
