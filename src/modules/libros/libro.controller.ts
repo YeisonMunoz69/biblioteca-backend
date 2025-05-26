@@ -30,7 +30,7 @@ export class LibroController {
   async findAll(
     @Query('titulo') titulo?: string,
     @Query('idioma') idioma?: string,
-  ): Promise<Libro[]> {
+  ): Promise<any[]> {
     if (titulo) {
       return this.libroService.findByTitulo(titulo);
     }
@@ -41,27 +41,42 @@ export class LibroController {
     return this.libroService.findAll();
   }
 
+  @Get('search')
+  async search(@Query('q') query: string): Promise<any[]> {
+    return this.libroService.searchLibros(query);
+  }
+
+  @Get('disponibles')
+  async findLibrosConEjemplaresDisponibles(): Promise<any[]> {
+    return this.libroService.findLibrosConEjemplaresDisponibles();
+  }
+
+  @Get('populares')
+  async findLibrosPopulares(): Promise<any[]> {
+    return this.libroService.findLibrosPopulares();
+  }
+
   @Get('isbn/:isbn')
-  async findByISBN(@Param('isbn') isbn: string): Promise<Libro> {
+  async findByISBN(@Param('isbn') isbn: string): Promise<any> {
     return this.libroService.findByISBN(isbn);
   }
 
   @Get('autor/:autorId')
   async findByAutor(
     @Param('autorId', ParseIntPipe) autorId: number,
-  ): Promise<Libro[]> {
+  ): Promise<any[]> {
     return this.libroService.findByAutor(autorId);
   }
 
   @Get('categoria/:categoriaId')
   async findByCategoria(
     @Param('categoriaId', ParseIntPipe) categoriaId: number,
-  ): Promise<Libro[]> {
+  ): Promise<any[]> {
     return this.libroService.findByCategoria(categoriaId);
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Libro> {
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<any> {
     return this.libroService.findOne(id);
   }
 

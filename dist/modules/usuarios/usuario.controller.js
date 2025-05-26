@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const usuario_service_1 = require("./usuario.service");
 const create_usuario_dto_1 = require("./dto/create-usuario.dto");
 const update_usuario_dto_1 = require("./dto/update-usuario.dto");
+const usuario_read_model_1 = require("./read-models/usuario.read-model");
 let UsuarioController = class UsuarioController {
-    constructor(usuarioService) {
+    constructor(usuarioService, usuarioReadModel) {
         this.usuarioService = usuarioService;
+        this.usuarioReadModel = usuarioReadModel;
     }
     async create(createUsuarioDto) {
         return this.usuarioService.create(createUsuarioDto);
@@ -29,6 +31,12 @@ let UsuarioController = class UsuarioController {
             return this.usuarioService.findByTipoUsuario(tipoUsuario);
         }
         return this.usuarioService.findAll();
+    }
+    async search(query) {
+        return this.usuarioReadModel.search(query);
+    }
+    async findWithPrestamosActivos() {
+        return this.usuarioReadModel.findWithPrestamosActivos();
     }
     async findOne(id) {
         return this.usuarioService.findOne(id);
@@ -59,6 +67,19 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], UsuarioController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], UsuarioController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('con-prestamos-activos'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], UsuarioController.prototype, "findWithPrestamosActivos", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
@@ -91,6 +112,7 @@ __decorate([
 ], UsuarioController.prototype, "remove", null);
 exports.UsuarioController = UsuarioController = __decorate([
     (0, common_1.Controller)('usuarios'),
-    __metadata("design:paramtypes", [usuario_service_1.UsuarioService])
+    __metadata("design:paramtypes", [usuario_service_1.UsuarioService,
+        usuario_read_model_1.UsuarioReadModel])
 ], UsuarioController);
 //# sourceMappingURL=usuario.controller.js.map

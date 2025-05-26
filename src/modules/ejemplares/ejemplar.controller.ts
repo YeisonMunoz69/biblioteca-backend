@@ -15,10 +15,13 @@ import { EjemplarService } from './ejemplar.service';
 import { CreateEjemplarDto } from './dto/create-ejemplar.dto';
 import { UpdateEjemplarDto } from './dto/update-ejemplar.dto';
 import { Ejemplar } from './entities/ejemplar.entity';
-
+import { EjemplarReadModel } from './read-models/ejemplar.read-model';
 @Controller('ejemplares')
 export class EjemplarController {
-  constructor(private readonly ejemplarService: EjemplarService) {}
+  constructor(
+    private readonly ejemplarService: EjemplarService,
+    private readonly ejemplarReadModel: EjemplarReadModel,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -58,6 +61,23 @@ export class EjemplarController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<Ejemplar[]> {
     return this.ejemplarService.findByLibro(id);
+  }
+
+  @Get('search')
+  async search(@Query('q') query: string): Promise<any[]> {
+    return this.ejemplarService.search(query);
+  }
+
+  @Get('mas-prestados')
+  async findMasPrestados(@Query('limit') limit: number = 10): Promise<any[]> {
+    return this.ejemplarService.findMasPrestados(limit);
+  }
+
+  @Get('libro/:libroId/count')
+  async countByLibro(
+    @Param('libroId', ParseIntPipe) libroId: number,
+  ): Promise<any> {
+    return this.ejemplarService.countByLibro(libroId);
   }
 
   @Patch(':id')

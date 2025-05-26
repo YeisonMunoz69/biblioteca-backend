@@ -40,6 +40,15 @@ let PrestamoController = class PrestamoController {
         }
         return this.prestamoService.findAll();
     }
+    async findPrestamosPorVencer(diasMargen = 3) {
+        return this.prestamoService.findPrestamosPorVencer(diasMargen);
+    }
+    async findPrestamosPorLibro(libroId) {
+        return this.prestamoService.findPrestamosPorLibro(libroId);
+    }
+    async calcularEstadisticasPrestamos() {
+        return this.prestamoService.calcularEstadisticasPrestamos();
+    }
     async findOne(id) {
         return this.prestamoService.findOne(id);
     }
@@ -83,6 +92,26 @@ __decorate([
     __metadata("design:paramtypes", [Number, Number, String]),
     __metadata("design:returntype", Promise)
 ], PrestamoController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('por-vencer'),
+    __param(0, (0, common_1.Query)('diasMargen', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], PrestamoController.prototype, "findPrestamosPorVencer", null);
+__decorate([
+    (0, common_1.Get)('por-libro/:libroId'),
+    __param(0, (0, common_1.Param)('libroId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], PrestamoController.prototype, "findPrestamosPorLibro", null);
+__decorate([
+    (0, common_1.Get)('estadisticas'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], PrestamoController.prototype, "calcularEstadisticasPrestamos", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

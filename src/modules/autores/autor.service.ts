@@ -7,10 +7,16 @@ import { Autor } from './entities/autor.entity';
 import { AutorRepository } from './repositories/autor.repository';
 import { CreateAutorDto } from './dto/create-autor.dto';
 import { UpdateAutorDto } from './dto/update-autor.dto';
+import { EventBusService } from '../../common/events/event-bus.service';
+import { AutorReadModel } from './read-models/autor.read-model';
 
 @Injectable()
 export class AutorService {
-  constructor(private autorRepository: AutorRepository) {}
+  constructor(
+    private autorRepository: AutorRepository,
+    private eventBus: EventBusService,
+    private autorReadModel: AutorReadModel,
+  ) {}
 
   async create(createAutorDto: CreateAutorDto): Promise<Autor> {
     // Crear una nueva instancia del autor
@@ -41,14 +47,47 @@ export class AutorService {
     }
 
     // Guardar y devolver el autor
-    return this.autorRepository.save(autor);
+    // Al final del método create, justo después de guardar el autor en Oracle
+    const autorCreado = await this.autorRepository.save(autor);
+
+    // Publicar evento para sincronización con MongoDB
+    await this.eventBus.publish({
+      name: 'autor.created',
+      data: { id: autorCreado.id },
+      timestamp: new Date(),
+      aggregateId: autorCreado.id,
+    });
+
+    return autorCreado;
   }
 
-  async findAll(): Promise<Autor[]> {
+  async findAll(): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const autoresMongoDb = await this.autorReadModel.findAll();
+      if (autoresMongoDb && autoresMongoDb.length > 0) {
+        return autoresMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.autorRepository.find();
   }
 
-  async findOne(id: number): Promise<Autor> {
+  async findOne(id: number): Promise<any> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const autorMongoDb = await this.autorReadModel.findOne(id);
+      if (autorMongoDb) {
+        return autorMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     const autor = await this.autorRepository.findOne({ where: { id } });
     if (!autor) {
       throw new NotFoundException(`No se encontró un autor con el ID ${id}`);
@@ -101,11 +140,25 @@ export class AutorService {
 
     // Mezclar el resto de los cambios y guardar
     this.autorRepository.merge(autor, dtoCopy);
-    return this.autorRepository.save(autor);
+    const autorActualizado = await this.autorRepository.save(autor);
+    await this.eventBus.publish({
+      name: 'autor.updated',
+      data: { id: autor.id },
+      timestamp: new Date(),
+      aggregateId: autor.id,
+    });
+    return autorActualizado;
   }
 
   async remove(id: number): Promise<void> {
     const autor = await this.findOne(id);
     await this.autorRepository.remove(autor);
+
+    await this.eventBus.publish({
+      name: 'autor.deleted',
+      data: { id },
+      timestamp: new Date(),
+      aggregateId: id,
+    });
   }
 }

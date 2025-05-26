@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: biblioteca-config
+  namespace: biblioteca-system
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  ORACLE_CONNECTION_STRING: "oracle-service:1521/XEPDB1"
+  MONGODB_HOST: "mongodb-service"
+  MONGODB_PORT: "27017"
+  MONGODB_DATABASE: "biblioteca"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"

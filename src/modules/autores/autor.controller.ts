@@ -15,10 +15,14 @@ import { AutorService } from './autor.service';
 import { CreateAutorDto } from './dto/create-autor.dto';
 import { UpdateAutorDto } from './dto/update-autor.dto';
 import { Autor } from './entities/autor.entity';
+import { AutorReadModel } from './read-models/autor.read-model';
 
 @Controller('autores')
 export class AutorController {
-  constructor(private readonly autorService: AutorService) {}
+  constructor(
+    private readonly autorService: AutorService,
+    private readonly autorReadModel: AutorReadModel,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -57,6 +61,17 @@ export class AutorController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Autor> {
     return this.autorService.findOne(id);
+  }
+
+  // Añadir después de los demás métodos @Get
+  @Get('search')
+  async search(@Query('q') query: string): Promise<any[]> {
+    return this.autorReadModel.search(query);
+  }
+
+  @Get('top')
+  async getTopAutores(@Query('limit') limit: number = 5): Promise<any[]> {
+    return this.autorReadModel.getTopAutores(limit);
   }
 
   @Patch(':id')

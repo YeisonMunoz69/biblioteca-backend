@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const ubicacion_service_1 = require("./ubicacion.service");
 const create_ubicacion_dto_1 = require("./dto/create-ubicacion.dto");
 const update_ubicacion_dto_1 = require("./dto/update-ubicacion.dto");
+const ubicacion_read_model_1 = require("./read-models/ubicacion.read-model");
 let UbicacionController = class UbicacionController {
-    constructor(ubicacionService) {
+    constructor(ubicacionService, ubicacionReadModel) {
         this.ubicacionService = ubicacionService;
+        this.ubicacionReadModel = ubicacionReadModel;
     }
     async create(createUbicacionDto) {
         return this.ubicacionService.create(createUbicacionDto);
@@ -38,6 +40,18 @@ let UbicacionController = class UbicacionController {
     }
     async findOne(id) {
         return this.ubicacionService.findOne(id);
+    }
+    async search(query) {
+        return this.ubicacionService.search(query);
+    }
+    async getUbicacionesConMasEjemplares(limit = 10) {
+        return this.ubicacionService.getUbicacionesConMasEjemplares(limit);
+    }
+    async getUbicacionesConMasDisponibilidad() {
+        return this.ubicacionService.getUbicacionesConMasDisponibilidad();
+    }
+    async getEstadisticasPorEdificio() {
+        return this.ubicacionService.getEstadisticasPorEdificio();
     }
     async update(id, updateUbicacionDto) {
         return this.ubicacionService.update(id, updateUbicacionDto);
@@ -72,6 +86,32 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UbicacionController.prototype, "findOne", null);
 __decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], UbicacionController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('mas-ejemplares'),
+    __param(0, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], UbicacionController.prototype, "getUbicacionesConMasEjemplares", null);
+__decorate([
+    (0, common_1.Get)('mas-disponibilidad'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], UbicacionController.prototype, "getUbicacionesConMasDisponibilidad", null);
+__decorate([
+    (0, common_1.Get)('estadisticas-por-edificio'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], UbicacionController.prototype, "getEstadisticasPorEdificio", null);
+__decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
@@ -89,6 +129,7 @@ __decorate([
 ], UbicacionController.prototype, "remove", null);
 exports.UbicacionController = UbicacionController = __decorate([
     (0, common_1.Controller)('ubicaciones'),
-    __metadata("design:paramtypes", [ubicacion_service_1.UbicacionService])
+    __metadata("design:paramtypes", [ubicacion_service_1.UbicacionService,
+        ubicacion_read_model_1.UbicacionReadModel])
 ], UbicacionController);
 //# sourceMappingURL=ubicacion.controller.js.map

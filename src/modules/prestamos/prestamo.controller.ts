@@ -34,7 +34,7 @@ export class PrestamoController {
     @Query('usuarioId') usuarioId?: number,
     @Query('ejemplarId') ejemplarId?: number,
     @Query('estado') estado?: string,
-  ): Promise<Prestamo[]> {
+  ): Promise<any[]> {
     if (usuarioId) {
       return this.prestamoService.findByUsuario(usuarioId);
     }
@@ -54,8 +54,27 @@ export class PrestamoController {
     return this.prestamoService.findAll();
   }
 
+  @Get('por-vencer')
+  async findPrestamosPorVencer(
+    @Query('diasMargen', ParseIntPipe) diasMargen: number = 3,
+  ): Promise<any[]> {
+    return this.prestamoService.findPrestamosPorVencer(diasMargen);
+  }
+
+  @Get('por-libro/:libroId')
+  async findPrestamosPorLibro(
+    @Param('libroId', ParseIntPipe) libroId: number,
+  ): Promise<any[]> {
+    return this.prestamoService.findPrestamosPorLibro(libroId);
+  }
+
+  @Get('estadisticas')
+  async calcularEstadisticasPrestamos(): Promise<any> {
+    return this.prestamoService.calcularEstadisticasPrestamos();
+  }
+
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Prestamo> {
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<any> {
     return this.prestamoService.findOne(id);
   }
 
@@ -63,7 +82,7 @@ export class PrestamoController {
   async findByUsuario(
     @Param('id', ParseIntPipe) id: number,
     @Query('estado') estado?: string,
-  ): Promise<Prestamo[]> {
+  ): Promise<any[]> {
     if (estado === 'activo') {
       return this.prestamoService.findPrestamosActivosByUsuario(id);
     }
@@ -74,9 +93,7 @@ export class PrestamoController {
   }
 
   @Get('ejemplar/:id')
-  async findByEjemplar(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<Prestamo[]> {
+  async findByEjemplar(@Param('id', ParseIntPipe) id: number): Promise<any[]> {
     return this.prestamoService.findByEjemplar(id);
   }
 

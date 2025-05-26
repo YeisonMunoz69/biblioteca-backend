@@ -12,13 +12,17 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.LibroService = void 0;
 const common_1 = require("@nestjs/common");
 const libro_repository_1 = require("./repositories/libro.repository");
-const autor_entity_1 = require("./../autores/entities/autor.entity");
-const categoria_entity_1 = require("./../categorias/entities/categoria.entity");
+const event_bus_service_1 = require("../../common/events/event-bus.service");
+const libro_read_model_1 = require("./read-models/libro.read-model");
 const typeorm_1 = require("typeorm");
+const autor_entity_1 = require("../autores/entities/autor.entity");
+const categoria_entity_1 = require("../categorias/entities/categoria.entity");
 let LibroService = class LibroService {
-    constructor(libroRepository, dataSource) {
+    constructor(libroRepository, libroReadModel, dataSource, eventBus) {
         this.libroRepository = libroRepository;
+        this.libroReadModel = libroReadModel;
         this.dataSource = dataSource;
+        this.eventBus = eventBus;
     }
     async create(createLibroDto) {
         const queryRunner = this.dataSource.createQueryRunner();
@@ -49,6 +53,12 @@ let LibroService = class LibroService {
             }
             await queryRunner.manager.save(libroGuardado);
             await queryRunner.commitTransaction();
+            await this.eventBus.publish({
+                name: 'libro.created',
+                data: { id: libroGuardado.id },
+                timestamp: new Date(),
+                aggregateId: libroGuardado.id,
+            });
             return libroGuardado;
         }
         catch (error) {
@@ -60,11 +70,29 @@ let LibroService = class LibroService {
         }
     }
     async findAll() {
+        try {
+            const librosMongoDb = await this.libroReadModel.findAll();
+            if (librosMongoDb && librosMongoDb.length > 0) {
+                return librosMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         return this.libroRepository.find({
             relations: ['editorial', 'autores', 'categorias'],
         });
     }
     async findOne(id) {
+        try {
+            const libroMongoDb = await this.libroReadModel.findOne(id);
+            if (libroMongoDb) {
+                return libroMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         const libro = await this.libroRepository.findWithRelaciones(id);
         if (!libro) {
             throw new common_1.NotFoundException(`No se encontró un libro con el ID ${id}`);
@@ -72,9 +100,27 @@ let LibroService = class LibroService {
         return libro;
     }
     async findByTitulo(titulo) {
+        try {
+            const librosMongoDb = await this.libroReadModel.findByTitulo(titulo);
+            if (librosMongoDb && librosMongoDb.length > 0) {
+                return librosMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         return this.libroRepository.findByTitulo(titulo);
     }
     async findByISBN(isbn) {
+        try {
+            const libroMongoDb = await this.libroReadModel.findByISBN(isbn);
+            if (libroMongoDb) {
+                return libroMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         const libro = await this.libroRepository.findByISBN(isbn);
         if (!libro) {
             throw new common_1.NotFoundException(`No se encontró un libro con el ISBN ${isbn}`);
@@ -82,12 +128,39 @@ let LibroService = class LibroService {
         return libro;
     }
     async findByIdioma(idioma) {
+        try {
+            const librosMongoDb = await this.libroReadModel.findByIdioma(idioma);
+            if (librosMongoDb && librosMongoDb.length > 0) {
+                return librosMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         return this.libroRepository.findByIdioma(idioma);
     }
     async findByAutor(autorId) {
+        try {
+            const librosMongoDb = await this.libroReadModel.findByAutor(autorId);
+            if (librosMongoDb && librosMongoDb.length > 0) {
+                return librosMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         return this.libroRepository.findByAutor(autorId);
     }
     async findByCategoria(categoriaId) {
+        try {
+            const librosMongoDb = await this.libroReadModel.findByCategoria(categoriaId);
+            if (librosMongoDb && librosMongoDb.length > 0) {
+                return librosMongoDb;
+            }
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+        }
         return this.libroRepository.findByCategoria(categoriaId);
     }
     async update(id, updateLibroDto) {
@@ -124,6 +197,12 @@ let LibroService = class LibroService {
                 await queryRunner.manager.save(libro);
             }
             await queryRunner.commitTransaction();
+            await this.eventBus.publish({
+                name: 'libro.updated',
+                data: { id: libro.id },
+                timestamp: new Date(),
+                aggregateId: libro.id,
+            });
             return libro;
         }
         catch (error) {
@@ -137,12 +216,66 @@ let LibroService = class LibroService {
     async remove(id) {
         const libro = await this.findOne(id);
         await this.libroRepository.remove(libro);
+        await this.eventBus.publish({
+            name: 'libro.deleted',
+            data: { id },
+            timestamp: new Date(),
+            aggregateId: id,
+        });
+    }
+    async findLibrosConEjemplaresDisponibles() {
+        try {
+            return this.libroReadModel.findLibrosConEjemplaresDisponibles();
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+            return this.libroRepository
+                .createQueryBuilder('libro')
+                .innerJoin('libro.ejemplares', 'ejemplar')
+                .where('ejemplar.estado = :estado', { estado: 'disponible' })
+                .leftJoinAndSelect('libro.editorial', 'editorial')
+                .leftJoinAndSelect('libro.autores', 'autores')
+                .leftJoinAndSelect('libro.categorias', 'categorias')
+                .getMany();
+        }
+    }
+    async findLibrosPopulares() {
+        try {
+            return this.libroReadModel.findLibrosPopulares();
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB:', error);
+            return [];
+        }
+    }
+    async searchLibros(query) {
+        try {
+            return this.libroReadModel.search(query);
+        }
+        catch (error) {
+            console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+            return this.libroRepository
+                .createQueryBuilder('libro')
+                .where('LOWER(libro.titulo) LIKE LOWER(:query)', {
+                query: `%${query}%`,
+            })
+                .orWhere('LOWER(libro.descripcion) LIKE LOWER(:query)', {
+                query: `%${query}%`,
+            })
+                .leftJoinAndSelect('libro.editorial', 'editorial')
+                .leftJoinAndSelect('libro.autores', 'autores')
+                .leftJoinAndSelect('libro.categorias', 'categorias')
+                .limit(20)
+                .getMany();
+        }
     }
 };
 exports.LibroService = LibroService;
 exports.LibroService = LibroService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [libro_repository_1.LibroRepository,
-        typeorm_1.DataSource])
+        libro_read_model_1.LibroReadModel,
+        typeorm_1.DataSource,
+        event_bus_service_1.EventBusService])
 ], LibroService);
 //# sourceMappingURL=libro.service.js.map

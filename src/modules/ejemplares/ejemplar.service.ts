@@ -7,10 +7,16 @@ import { Ejemplar } from './entities/ejemplar.entity';
 import { EjemplarRepository } from './repositories/ejemplar.repository';
 import { CreateEjemplarDto } from './dto/create-ejemplar.dto';
 import { UpdateEjemplarDto } from './dto/update-ejemplar.dto';
+import { EventBusService } from '../../common/events/event-bus.service';
+import { EjemplarReadModel } from './read-models/ejemplar.read-model';
 
 @Injectable()
 export class EjemplarService {
-  constructor(private ejemplarRepository: EjemplarRepository) {}
+  constructor(
+    private ejemplarRepository: EjemplarRepository,
+    private ejemplarReadModel: EjemplarReadModel,
+    private eventBus: EventBusService,
+  ) {}
 
   async create(createEjemplarDto: CreateEjemplarDto): Promise<Ejemplar> {
     // Crear una nueva instancia de ejemplar
@@ -42,16 +48,49 @@ export class EjemplarService {
       ejemplar.fechaAdquisicion = new Date();
     }
 
-    return this.ejemplarRepository.save(ejemplar);
+    // Guardar en Oracle
+    const ejemplarCreado = await this.ejemplarRepository.save(ejemplar);
+
+    // Publicar evento para sincronización con MongoDB
+    await this.eventBus.publish({
+      name: 'ejemplar.created',
+      data: { id: ejemplarCreado.id, libroId: ejemplarCreado.libroId },
+      timestamp: new Date(),
+      aggregateId: ejemplarCreado.id,
+    });
+
+    return ejemplarCreado;
   }
 
-  async findAll(): Promise<Ejemplar[]> {
+  async findAll(): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const ejemplaresMongoDb = await this.ejemplarReadModel.findAll();
+      if (ejemplaresMongoDb && ejemplaresMongoDb.length > 0) {
+        return ejemplaresMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.ejemplarRepository.find({
       relations: ['libro', 'ubicacion'],
     });
   }
 
-  async findOne(id: number): Promise<Ejemplar> {
+  async findOne(id: number): Promise<any> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const ejemplarMongoDb = await this.ejemplarReadModel.findOne(id);
+      if (ejemplarMongoDb) {
+        return ejemplarMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     const ejemplar = await this.ejemplarRepository.findWithRelaciones(id);
     if (!ejemplar) {
       throw new NotFoundException(`No se encontró un ejemplar con el ID ${id}`);
@@ -59,15 +98,51 @@ export class EjemplarService {
     return ejemplar;
   }
 
-  async findByLibro(libroId: number): Promise<Ejemplar[]> {
+  async findByLibro(libroId: number): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const ejemplaresMongoDb =
+        await this.ejemplarReadModel.findByLibro(libroId);
+      if (ejemplaresMongoDb && ejemplaresMongoDb.length > 0) {
+        return ejemplaresMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.ejemplarRepository.findByLibro(libroId);
   }
 
-  async findByEstado(estado: string): Promise<Ejemplar[]> {
+  async findByEstado(estado: string): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const ejemplaresMongoDb =
+        await this.ejemplarReadModel.findByEstado(estado);
+      if (ejemplaresMongoDb && ejemplaresMongoDb.length > 0) {
+        return ejemplaresMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.ejemplarRepository.findByEstado(estado);
   }
 
-  async findDisponiblesByLibro(libroId: number): Promise<Ejemplar[]> {
+  async findDisponiblesByLibro(libroId: number): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const ejemplaresMongoDb =
+        await this.ejemplarReadModel.findDisponiblesByLibro(libroId);
+      if (ejemplaresMongoDb && ejemplaresMongoDb.length > 0) {
+        return ejemplaresMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.ejemplarRepository.findDisponiblesByLibro(libroId);
   }
 
@@ -93,10 +168,10 @@ export class EjemplarService {
         // Usar solo la fecha sin componente de tiempo
         fecha.setUTCHours(0, 0, 0, 0);
 
-        // Asignar directamente la fecha al ejemplar en lugar de al DTO
+        // Asignar directamente al ejemplar en lugar de al DTO
         ejemplar.fechaAdquisicion = fecha;
 
-        // Eliminar la fecha del DTO para que no intente asignarla de nuevo en el merge
+        // Eliminar del DTO para evitar doble procesamiento
         delete dtoCopy.fechaAdquisicion;
       } catch (error) {
         throw new BadRequestException(
@@ -107,7 +182,20 @@ export class EjemplarService {
 
     // Mezclar el resto de los cambios y guardar
     this.ejemplarRepository.merge(ejemplar, dtoCopy);
-    return this.ejemplarRepository.save(ejemplar);
+    const ejemplarActualizado = await this.ejemplarRepository.save(ejemplar);
+
+    // Publicar evento para sincronización con MongoDB
+    await this.eventBus.publish({
+      name: 'ejemplar.updated',
+      data: {
+        id: ejemplarActualizado.id,
+        libroId: ejemplarActualizado.libroId,
+      },
+      timestamp: new Date(),
+      aggregateId: ejemplarActualizado.id,
+    });
+
+    return ejemplarActualizado;
   }
 
   async cambiarEstado(id: number, nuevoEstado: string): Promise<Ejemplar> {
@@ -121,11 +209,82 @@ export class EjemplarService {
 
     const ejemplar = await this.findOne(id);
     ejemplar.estado = nuevoEstado;
-    return this.ejemplarRepository.save(ejemplar);
+    const ejemplarActualizado = await this.ejemplarRepository.save(ejemplar);
+
+    // Publicar evento para sincronización con MongoDB
+    await this.eventBus.publish({
+      name: 'ejemplar.updated',
+      data: {
+        id: ejemplarActualizado.id,
+        libroId: ejemplarActualizado.libroId,
+      },
+      timestamp: new Date(),
+      aggregateId: ejemplarActualizado.id,
+    });
+
+    return ejemplarActualizado;
   }
 
   async remove(id: number): Promise<void> {
     const ejemplar = await this.findOne(id);
+    const libroId = ejemplar.libroId; // Guardar el libroId para el evento
+
     await this.ejemplarRepository.remove(ejemplar);
+
+    // Publicar evento para sincronización con MongoDB
+    await this.eventBus.publish({
+      name: 'ejemplar.deleted',
+      data: { id, libroId },
+      timestamp: new Date(),
+      aggregateId: id,
+    });
+  }
+
+  // Métodos adicionales para consultas optimizadas
+
+  async countByLibro(libroId: number): Promise<any> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.ejemplarReadModel.countByLibro(libroId);
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+
+      // Fallback a Oracle (menos eficiente)
+      const ejemplares = await this.ejemplarRepository.findByLibro(libroId);
+
+      const counts = {
+        total: ejemplares.length,
+        disponibles: ejemplares.filter((e) => e.estado === 'disponible').length,
+        prestados: ejemplares.filter((e) => e.estado === 'prestado').length,
+        enReparacion: ejemplares.filter((e) => e.estado === 'en reparación')
+          .length,
+      };
+
+      return counts;
+    }
+  }
+
+  async findMasPrestados(limit: number = 10): Promise<any[]> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.ejemplarReadModel.findMasPrestados(limit);
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
+  }
+
+  async search(query: string): Promise<any[]> {
+    try {
+      // Búsqueda de texto completo, más eficiente en MongoDB
+      return this.ejemplarReadModel.search(query);
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
   }
 }

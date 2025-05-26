@@ -1,7 +1,9 @@
+// src/app.module.ts (actualizado)
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { databaseConfig } from './config/database.config';
+import { DatabaseModule } from './common/database/database.module';
+import { EventBusModule } from './common/events/event-bus.module';
+import { SyncModule } from './common/sync/sync.module';
 
 // Importar todos los módulos
 import { UsuarioModule } from './modules/usuarios/usuario.module';
@@ -19,7 +21,9 @@ import { HistorialPrestamoModule } from './modules/historial-prestamos/historial
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    TypeOrmModule.forRoot(databaseConfig),
+    DatabaseModule,
+    EventBusModule,
+    SyncModule,
     UsuarioModule,
     EditorialModule,
     AutorModule,

@@ -1,21 +1,48 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { HistorialPrestamo } from './entities/historial-prestamo.entity';
 import { HistorialPrestamoRepository } from './repositories/historial-prestamo.repository';
 import { HistorialPrestamoFilterDto } from './dto/historial-prestamo-filter.dto';
 import { Between } from 'typeorm';
+import { EventBusService } from '../../common/events/event-bus.service';
+import { HistorialPrestamoReadModel } from './read-models/historial-prestamo.read-model';
 
 @Injectable()
 export class HistorialPrestamoService {
-  constructor(private historialRepository: HistorialPrestamoRepository) {}
+  constructor(
+    private historialRepository: HistorialPrestamoRepository,
+    private historialReadModel: HistorialPrestamoReadModel,
+    private eventBus: EventBusService,
+  ) {}
 
-  async findAll(): Promise<HistorialPrestamo[]> {
+  async findAll(): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialesMongoDb = await this.historialReadModel.findAll();
+      if (historialesMongoDb && historialesMongoDb.length > 0) {
+        return historialesMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.historialRepository.find({
       order: { fechaCambio: 'DESC' },
       relations: ['prestamo'],
     });
   }
 
-  async findOne(id: number): Promise<HistorialPrestamo> {
+  async findOne(id: number): Promise<any> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialMongoDb = await this.historialReadModel.findOne(id);
+      if (historialMongoDb) {
+        return historialMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     const historial = await this.historialRepository.findWithRelaciones(id);
     if (!historial) {
       throw new NotFoundException(
@@ -25,21 +52,67 @@ export class HistorialPrestamoService {
     return historial;
   }
 
-  async findByPrestamo(prestamoId: number): Promise<HistorialPrestamo[]> {
+  async findByPrestamo(prestamoId: number): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialesMongoDb =
+        await this.historialReadModel.findByPrestamo(prestamoId);
+      if (historialesMongoDb && historialesMongoDb.length > 0) {
+        return historialesMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.historialRepository.findByPrestamo(prestamoId);
   }
 
-  async findByUsuario(usuarioId: number): Promise<HistorialPrestamo[]> {
+  async findByUsuario(usuarioId: number): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialesMongoDb =
+        await this.historialReadModel.findByUsuario(usuarioId);
+      if (historialesMongoDb && historialesMongoDb.length > 0) {
+        return historialesMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.historialRepository.findByUsuario(usuarioId);
   }
 
-  async findByEjemplar(ejemplarId: number): Promise<HistorialPrestamo[]> {
+  async findByEjemplar(ejemplarId: number): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialesMongoDb =
+        await this.historialReadModel.findByEjemplar(ejemplarId);
+      if (historialesMongoDb && historialesMongoDb.length > 0) {
+        return historialesMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     return this.historialRepository.findByEjemplar(ejemplarId);
   }
 
-  async findWithFilters(
-    filterDto: HistorialPrestamoFilterDto,
-  ): Promise<HistorialPrestamo[]> {
+  async findWithFilters(filterDto: HistorialPrestamoFilterDto): Promise<any[]> {
+    try {
+      // Intentar leer desde MongoDB (más rápido)
+      const historialesMongoDb =
+        await this.historialReadModel.findWithFilters(filterDto);
+      if (historialesMongoDb && historialesMongoDb.length > 0) {
+        return historialesMongoDb;
+      }
+    } catch (error) {
+      console.error('Error al leer de MongoDB, fallback a Oracle:', error);
+    }
+
+    // Fallback a Oracle si MongoDB falla o no tiene datos
     const { prestamoId, usuarioId, ejemplarId, fechaDesde, fechaHasta } =
       filterDto;
 
@@ -70,5 +143,55 @@ export class HistorialPrestamoService {
       order: { fechaCambio: 'DESC' },
       relations: ['prestamo'],
     });
+  }
+
+  // Métodos adicionales para consultas optimizadas
+
+  async findByLibro(libroId: number): Promise<any[]> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.historialReadModel.findByLibro(libroId);
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
+  }
+
+  async findByTipoTransaccion(tipo: string): Promise<any[]> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.historialReadModel.findByTipoTransaccion(tipo);
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
+  }
+
+  async getEstadisticasCambiosEstado(): Promise<any> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.historialReadModel.getEstadisticasCambiosEstado();
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
+  }
+
+  async getEstadisticasPorMes(anio: number): Promise<any> {
+    try {
+      // Esta consulta es más eficiente en MongoDB
+      return this.historialReadModel.getEstadisticasPorMes(anio);
+    } catch (error) {
+      console.error('Error al leer de MongoDB:', error);
+
+      // No hay un fallback simple para esta consulta en Oracle
+      return [];
+    }
   }
 }

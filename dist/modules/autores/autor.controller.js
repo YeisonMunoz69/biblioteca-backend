@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const autor_service_1 = require("./autor.service");
 const create_autor_dto_1 = require("./dto/create-autor.dto");
 const update_autor_dto_1 = require("./dto/update-autor.dto");
+const autor_read_model_1 = require("./read-models/autor.read-model");
 let AutorController = class AutorController {
-    constructor(autorService) {
+    constructor(autorService, autorReadModel) {
         this.autorService = autorService;
+        this.autorReadModel = autorReadModel;
     }
     async create(createAutorDto) {
         console.log('Datos recibidos:', JSON.stringify(createAutorDto));
@@ -45,6 +47,12 @@ let AutorController = class AutorController {
     }
     async findOne(id) {
         return this.autorService.findOne(id);
+    }
+    async search(query) {
+        return this.autorReadModel.search(query);
+    }
+    async getTopAutores(limit = 5) {
+        return this.autorReadModel.getTopAutores(limit);
     }
     async update(id, updateAutorDto) {
         return this.autorService.update(id, updateAutorDto);
@@ -85,6 +93,20 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AutorController.prototype, "findOne", null);
 __decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AutorController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('top'),
+    __param(0, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AutorController.prototype, "getTopAutores", null);
+__decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
@@ -102,6 +124,7 @@ __decorate([
 ], AutorController.prototype, "remove", null);
 exports.AutorController = AutorController = __decorate([
     (0, common_1.Controller)('autores'),
-    __metadata("design:paramtypes", [autor_service_1.AutorService])
+    __metadata("design:paramtypes", [autor_service_1.AutorService,
+        autor_read_model_1.AutorReadModel])
 ], AutorController);
 //# sourceMappingURL=autor.controller.js.map

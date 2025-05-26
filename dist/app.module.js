@@ -9,8 +9,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
-const typeorm_1 = require("@nestjs/typeorm");
-const database_config_1 = require("./config/database.config");
+const database_module_1 = require("./common/database/database.module");
+const event_bus_module_1 = require("./common/events/event-bus.module");
+const sync_module_1 = require("./common/sync/sync.module");
 const usuario_module_1 = require("./modules/usuarios/usuario.module");
 const editorial_module_1 = require("./modules/editoriales/editorial.module");
 const autor_module_1 = require("./modules/autores/autor.module");
@@ -29,7 +30,9 @@ exports.AppModule = AppModule = __decorate([
             config_1.ConfigModule.forRoot({
                 isGlobal: true,
             }),
-            typeorm_1.TypeOrmModule.forRoot(database_config_1.databaseConfig),
+            database_module_1.DatabaseModule,
+            event_bus_module_1.EventBusModule,
+            sync_module_1.SyncModule,
             usuario_module_1.UsuarioModule,
             editorial_module_1.EditorialModule,
             autor_module_1.AutorModule,

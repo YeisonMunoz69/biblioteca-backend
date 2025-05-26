@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const editorial_service_1 = require("./editorial.service");
 const create_editorial_dto_1 = require("./dto/create-editorial.dto");
 const update_editorial_dto_1 = require("./dto/update-editorial.dto");
+const editorial_read_model_1 = require("./read-models/editorial.read-model");
 let EditorialController = class EditorialController {
-    constructor(editorialService) {
+    constructor(editorialService, editorialReadModel) {
         this.editorialService = editorialService;
+        this.editorialReadModel = editorialReadModel;
     }
     async create(createEditorialDto) {
         return this.editorialService.create(createEditorialDto);
@@ -35,6 +37,12 @@ let EditorialController = class EditorialController {
     }
     async findOne(id) {
         return this.editorialService.findOne(id);
+    }
+    async search(query) {
+        return this.editorialService.search(query);
+    }
+    async getEditorialesPopulares(limit = 10) {
+        return this.editorialService.getEditorialesPopulares(limit);
     }
     async update(id, updateEditorialDto) {
         return this.editorialService.update(id, updateEditorialDto);
@@ -73,6 +81,20 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], EditorialController.prototype, "findOne", null);
 __decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], EditorialController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('populares'),
+    __param(0, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], EditorialController.prototype, "getEditorialesPopulares", null);
+__decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
@@ -90,6 +112,7 @@ __decorate([
 ], EditorialController.prototype, "remove", null);
 exports.EditorialController = EditorialController = __decorate([
     (0, common_1.Controller)('editoriales'),
-    __metadata("design:paramtypes", [editorial_service_1.EditorialService])
+    __metadata("design:paramtypes", [editorial_service_1.EditorialService,
+        editorial_read_model_1.EditorialReadModel])
 ], EditorialController);
 //# sourceMappingURL=editorial.controller.js.map

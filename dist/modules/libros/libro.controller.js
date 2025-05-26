@@ -33,6 +33,15 @@ let LibroController = class LibroController {
         }
         return this.libroService.findAll();
     }
+    async search(query) {
+        return this.libroService.searchLibros(query);
+    }
+    async findLibrosConEjemplaresDisponibles() {
+        return this.libroService.findLibrosConEjemplaresDisponibles();
+    }
+    async findLibrosPopulares() {
+        return this.libroService.findLibrosPopulares();
+    }
     async findByISBN(isbn) {
         return this.libroService.findByISBN(isbn);
     }
@@ -69,6 +78,25 @@ __decorate([
     __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], LibroController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], LibroController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('disponibles'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], LibroController.prototype, "findLibrosConEjemplaresDisponibles", null);
+__decorate([
+    (0, common_1.Get)('populares'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], LibroController.prototype, "findLibrosPopulares", null);
 __decorate([
     (0, common_1.Get)('isbn/:isbn'),
     __param(0, (0, common_1.Param)('isbn')),

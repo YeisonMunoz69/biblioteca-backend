@@ -15,10 +15,14 @@ import { UbicacionService } from './ubicacion.service';
 import { CreateUbicacionDto } from './dto/create-ubicacion.dto';
 import { UpdateUbicacionDto } from './dto/update-ubicacion.dto';
 import { Ubicacion } from './entities/ubicacion.entity';
+import { UbicacionReadModel } from './read-models/ubicacion.read-model';
 
 @Controller('ubicaciones')
 export class UbicacionController {
-  constructor(private readonly ubicacionService: UbicacionService) {}
+  constructor(
+    private readonly ubicacionService: UbicacionService,
+    private readonly ubicacionReadModel: UbicacionReadModel,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -52,6 +56,28 @@ export class UbicacionController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Ubicacion> {
     return this.ubicacionService.findOne(id);
+  }
+
+  @Get('search')
+  async search(@Query('q') query: string): Promise<any[]> {
+    return this.ubicacionService.search(query);
+  }
+
+  @Get('mas-ejemplares')
+  async getUbicacionesConMasEjemplares(
+    @Query('limit') limit: number = 10,
+  ): Promise<any[]> {
+    return this.ubicacionService.getUbicacionesConMasEjemplares(limit);
+  }
+
+  @Get('mas-disponibilidad')
+  async getUbicacionesConMasDisponibilidad(): Promise<any[]> {
+    return this.ubicacionService.getUbicacionesConMasDisponibilidad();
+  }
+
+  @Get('estadisticas-por-edificio')
+  async getEstadisticasPorEdificio(): Promise<any[]> {
+    return this.ubicacionService.getEstadisticasPorEdificio();
   }
 
   @Patch(':id')

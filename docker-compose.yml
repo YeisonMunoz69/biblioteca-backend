@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # Oracle 18c (base de datos principal - escritura)
   oracle18c:
     image: gvenzl/oracle-xe:18
     container_name: Oracle18C
@@ -8,12 +9,13 @@ services:
     environment:
       ORACLE_PASSWORD: oracle
       ORACLE_CHARACTERSET: AL32UTF8
+      NLS_LANG: SPANISH_SPAIN.AL32UTF8
     ports:
       - "1521:1521"
       - "5500:5500"
     volumes:
       - oracle-data:/opt/oracle/oradata
-      - ./scripts:/opt/oracle/scripts/setup   # sólo corre en la primer inicialización
+      - ./scripts:/opt/oracle/scripts/setup
     healthcheck:
       test:
         - CMD
@@ -25,6 +27,82 @@ services:
       interval: 30s
       timeout: 10s
       retries: 10
+    networks:
+      - biblioteca-network
+
+  # MongoDB (base de datos secundaria - lectura)
+  mongodb:
+    image: mongo:6
+    container_name: MongoDB
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: mongodb
+      MONGO_INITDB_DATABASE: biblioteca
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh mongodb://admin:mongodb@localhost:27017/admin --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - biblioteca-network
+
+  # Redis (sistema de mensajería para eventos)
+  redis:
+    image: redis:7-alpine
+    container_name: Redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - biblioteca-network
+
+  # API (aplicación NestJS)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: BibliotecaAPI
+    restart: unless-stopped
+    depends_on:
+      oracle18c:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - ORACLE_USER=system
+      - ORACLE_PASSWORD=oracle
+      - ORACLE_CONNECTION_STRING=oracle18c:1521/XEPDB1
+      - MONGODB_URI=mongodb://admin:mongodb@mongodb:27017/biblioteca
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/app/src
+    networks:
+      - biblioteca-network
 
 volumes:
   oracle-data:
+  mongodb-data:
+  redis-data:
+
+networks:
+  biblioteca-network:
+    driver: bridge

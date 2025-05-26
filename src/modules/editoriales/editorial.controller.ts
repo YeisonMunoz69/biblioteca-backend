@@ -15,10 +15,14 @@ import { EditorialService } from './editorial.service';
 import { CreateEditorialDto } from './dto/create-editorial.dto';
 import { UpdateEditorialDto } from './dto/update-editorial.dto';
 import { Editorial } from './entities/editorial.entity';
+import { EditorialReadModel } from './read-models/editorial.read-model';
 
 @Controller('editoriales')
 export class EditorialController {
-  constructor(private readonly editorialService: EditorialService) {}
+  constructor(
+    private readonly editorialService: EditorialService,
+    private readonly editorialReadModel: EditorialReadModel,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -44,6 +48,18 @@ export class EditorialController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Editorial> {
     return this.editorialService.findOne(id);
+  }
+
+  @Get('search')
+  async search(@Query('q') query: string): Promise<any[]> {
+    return this.editorialService.search(query);
+  }
+
+  @Get('populares')
+  async getEditorialesPopulares(
+    @Query('limit') limit: number = 10,
+  ): Promise<any[]> {
+    return this.editorialService.getEditorialesPopulares(limit);
   }
 
   @Patch(':id')

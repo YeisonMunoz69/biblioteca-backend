@@ -17,9 +17,11 @@ const common_1 = require("@nestjs/common");
 const categoria_service_1 = require("./categoria.service");
 const create_categoria_dto_1 = require("./dto/create-categoria.dto");
 const update_categoria_dto_1 = require("./dto/update-categoria.dto");
+const categoria_read_model_1 = require("./read-models/categoria.read-model");
 let CategoriaController = class CategoriaController {
-    constructor(categoriaService) {
+    constructor(categoriaService, categoriaReadModel) {
         this.categoriaService = categoriaService;
+        this.categoriaReadModel = categoriaReadModel;
     }
     async create(createCategoriaDto) {
         return this.categoriaService.create(createCategoriaDto);
@@ -38,6 +40,16 @@ let CategoriaController = class CategoriaController {
     }
     async findSubcategorias(id) {
         return this.categoriaService.findSubcategorias(id);
+    }
+    async search(query) {
+        return this.categoriaReadModel.search(query);
+    }
+    async findCategoriasPopulares(limit = 10) {
+        return this.categoriaReadModel.findCategoriasPopulares(limit);
+    }
+    async getRutaCompleta(id) {
+        const ruta = await this.categoriaReadModel.getRutaCompleta(id);
+        return { ruta };
     }
     async update(id, updateCategoriaDto) {
         return this.categoriaService.update(id, updateCategoriaDto);
@@ -89,6 +101,27 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CategoriaController.prototype, "findSubcategorias", null);
 __decorate([
+    (0, common_1.Get)('search'),
+    __param(0, (0, common_1.Query)('q')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], CategoriaController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('populares'),
+    __param(0, (0, common_1.Query)('limit')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], CategoriaController.prototype, "findCategoriasPopulares", null);
+__decorate([
+    (0, common_1.Get)(':id/ruta'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], CategoriaController.prototype, "getRutaCompleta", null);
+__decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __param(1, (0, common_1.Body)()),
@@ -106,6 +139,7 @@ __decorate([
 ], CategoriaController.prototype, "remove", null);
 exports.CategoriaController = CategoriaController = __decorate([
     (0, common_1.Controller)('categorias'),
-    __metadata("design:paramtypes", [categoria_service_1.CategoriaService])
+    __metadata("design:paramtypes", [categoria_service_1.CategoriaService,
+        categoria_read_model_1.CategoriaReadModel])
 ], CategoriaController);
 //# sourceMappingURL=categoria.controller.js.map
