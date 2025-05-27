@@ -89,6 +89,7 @@ services:
       - ORACLE_PASSWORD=oracle
       - ORACLE_CONNECTION_STRING=oracle18c:1521/XEPDB1
       - MONGODB_URI=mongodb://admin:mongodb@mongodb:27017/biblioteca
+      - MONGODB_AUTH=true
       - REDIS_HOST=redis
       - REDIS_PORT=6379
     ports:

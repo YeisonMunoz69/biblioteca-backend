@@ -32,6 +32,9 @@ RUN npm ci --only=production
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/.env.example ./.env.example
 
+# Crear directorio de logs con permisos adecuados
+RUN mkdir -p /app/logs && chown -R node:node /app
+
 # El usuario node ya existe en la imagen de Node.js
 USER node
 

@@ -10,5 +10,7 @@ data:
   MONGODB_HOST: "mongodb-service"
   MONGODB_PORT: "27017"
   MONGODB_DATABASE: "biblioteca"
+  MONGODB_URI: "mongodb://$(MONGODB_USER):$(MONGODB_PASSWORD)@mongodb-service:27017/biblioteca"
+  MONGODB_AUTH: "true" 
   REDIS_HOST: "redis-service"
   REDIS_PORT: "6379"
