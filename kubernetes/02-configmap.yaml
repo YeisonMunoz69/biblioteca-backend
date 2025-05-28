@@ -6,12 +6,17 @@ metadata:
 data:
   NODE_ENV: "production"
   PORT: "3000"
+  # Corregir: Usar la variable que espera la aplicación
   ORACLE_CONNECTION_STRING: "oracle-service:1521/XEPDB1"
-  MONGODB_HOST: "mongodb-service"
-  MONGODB_PORT: "27017"
-  MONGODB_DATABASE: "biblioteca"
-  MONGODB_URI: "mongodb://admin:mongodb@mongodb-service:27017/biblioteca"
+  ORACLE_USER: "system"
+  
+  # MongoDB - mantener compatibilidad
   MONGODB_AUTH: "true" 
+  MONGODB_URI: "mongodb://admin:mongodb@mongodb-service:27017/biblioteca"
+  
+  # Redis
   REDIS_HOST: "redis-service"
   REDIS_PORT: "6379"
+  
+  # JWT
   JWT_EXPIRATION: "86400"

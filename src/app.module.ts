@@ -14,6 +14,7 @@ import { UbicacionModule } from './modules/ubicaciones/ubicacion.module';
 import { EjemplarModule } from './modules/ejemplares/ejemplar.module';
 import { PrestamoModule } from './modules/prestamos/prestamo.module';
 import { HistorialPrestamoModule } from './modules/historial-prestamos/historial-prestamo.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -33,5 +34,7 @@ import { HistorialPrestamoModule } from './modules/historial-prestamos/historial
     PrestamoModule,
     HistorialPrestamoModule,
   ],
+  controllers: [AppController],
+  providers: [],
 })
 export class AppModule {}

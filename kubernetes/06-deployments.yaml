@@ -4,7 +4,7 @@ metadata:
   name: biblioteca-api
   namespace: biblioteca-system
 spec:
-  replicas: 2
+  replicas: 1  # Reducir a 1 para debugging inicial
   selector:
     matchLabels:
       app: biblioteca-api
@@ -18,17 +18,55 @@ spec:
       labels:
         app: biblioteca-api
     spec:
+      # Agregar initContainer para esperar dependencias
+      initContainers:
+      - name: wait-for-dependencies
+        image: busybox:1.35
+        command: ['sh', '-c']
+        args:
+        - |
+          echo "Esperando Oracle..."
+          until nc -z oracle-service 1521; do
+            echo "Oracle no disponible, esperando..."
+            sleep 10
+          done
+          echo "Esperando MongoDB..."
+          until nc -z mongodb-service 27017; do
+            echo "MongoDB no disponible, esperando..."
+            sleep 5
+          done
+          echo "Esperando Redis..."
+          until nc -z redis-service 6379; do
+            echo "Redis no disponible, esperando..."
+            sleep 5
+          done
+          echo "Todas las dependencias están listas!"
       containers:
       - name: api
         image: biblioteca-api:latest
-        imagePullPolicy: IfNotPresent
+        imagePullPolicy: Never  # Para imágenes locales en Kind
         ports:
         - containerPort: 3000
+        env:
+        # Definir variables críticas directamente
+        - name: ORACLE_USER
+          valueFrom:
+            secretKeyRef:
+              name: biblioteca-secrets
+              key: ORACLE_USER
+        - name: ORACLE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: biblioteca-secrets
+              key: ORACLE_PASSWORD
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: biblioteca-secrets
+              key: JWT_SECRET
         envFrom:
         - configMapRef:
             name: biblioteca-config
-        - secretRef:
-            name: biblioteca-secrets
         resources:
           limits:
             cpu: "500m"
@@ -40,26 +78,24 @@ spec:
           httpGet:
             path: /api
             port: 3000
-          initialDelaySeconds: 240
+            httpHeaders:
+            - name: Accept
+              value: application/json
+          initialDelaySeconds: 180   
           periodSeconds: 15
           timeoutSeconds: 10
-          failureThreshold: 10
+          failureThreshold: 8       # Más tolerante a fallos iniciales
         livenessProbe:
           httpGet:
             path: /api
             port: 3000
-          initialDelaySeconds: 300  # Aumentado de 15 a 300 para evitar reinicios prematuros
+            httpHeaders:
+            - name: Accept
+              value: application/json
+          initialDelaySeconds: 180  # Mucho más tiempo para inicialización completa
           periodSeconds: 30
           timeoutSeconds: 10
-          failureThreshold: 10
-        # Verificación de disponibilidad de las dependencias antes de arrancar porque
-        lifecycle:
-          postStart:
-            exec:
-              command: 
-                - "sh"
-                - "-c"
-                - "until nc -z oracle-service 1521 && nc -z mongodb-service 27017 && nc -z redis-service 6379; do echo 'Esperando dependencias...'; sleep 10; done"
+          failureThreshold: 5
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -90,18 +126,41 @@ spec:
               key: ORACLE_PASSWORD
         - name: ORACLE_CHARACTERSET
           value: AL32UTF8
-        - name: ORACLE_SKIP_RECONFIGURE
-          value: "true"  
+        - name: NLS_LANG
+          value: SPANISH_SPAIN.AL32UTF8
         volumeMounts:
         - name: oracle-data
           mountPath: /opt/oracle/oradata
         resources:
           limits:
-            cpu: "2"
-            memory: "2Gi"
+            cpu: "2"      
+            memory: "3Gi"
           requests:
-            cpu: "1"
-            memory: "1Gi"
+            cpu: "1"   
+            memory: "2"
+        # Healthcheck para Oracle
+        readinessProbe:
+          exec:
+            command:
+            - bash
+            - -c
+            - |
+              echo "SELECT 1 FROM DUAL;" | sqlplus -s -L system/${ORACLE_PASSWORD}@//localhost:1521/XEPDB1
+          initialDelaySeconds: 120
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 10
+        livenessProbe:
+          exec:
+            command:
+            - bash
+            - -c
+            - |
+              echo "SELECT 1 FROM DUAL;" | sqlplus -s -L system/${ORACLE_PASSWORD}@//localhost:1521/XEPDB1
+          initialDelaySeconds: 180
+          periodSeconds: 60
+          timeoutSeconds: 10
+          failureThreshold: 5
       volumes:
       - name: oracle-data
         persistentVolumeClaim:
@@ -140,20 +199,27 @@ spec:
               name: biblioteca-secrets
               key: MONGODB_PASSWORD
         - name: MONGO_INITDB_DATABASE
-          valueFrom:
-            configMapKeyRef:
-              name: biblioteca-config
-              key: MONGODB_DATABASE
+          value: biblioteca
         volumeMounts:
         - name: mongodb-data
           mountPath: /data/db
         resources:
           limits:
-            cpu: "1"
-            memory: "1Gi"
-          requests:
-            cpu: "500m"
+            cpu: "500m"   # Reducido para MacBook
             memory: "512Mi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+        readinessProbe:
+          exec:
+            command:
+            - mongosh
+            - --eval
+            - "db.adminCommand('ping')"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 5
       volumes:
       - name: mongodb-data
         persistentVolumeClaim:
@@ -184,11 +250,20 @@ spec:
           mountPath: /data
         resources:
           limits:
-            cpu: "500m"
-            memory: "256Mi"
-          requests:
-            cpu: "100m"
+            cpu: "200m"   # Reducido para MacBook
             memory: "128Mi"
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+        readinessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
       volumes:
       - name: redis-data
         persistentVolumeClaim:
