@@ -12,7 +12,7 @@ Este proyecto implementa un sistema de gestión completo para una biblioteca uni
 
 1. Clonar el repositorio:
   ```bash
-  git clone https://github.com/tu-usuario/biblioteca-api.git 
+  git clone https://github.com/YeisonMunoz69/biblioteca-backend
   cd biblioteca-api
   
 2. Instalar dependencias:

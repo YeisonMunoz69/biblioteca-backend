@@ -11,6 +11,9 @@ RUN npm ci
 # Copiar el código fuente
 COPY . .
 
+# Añade esta línea a tu Dockerfile en la sección de construcción
+COPY .env.kubernetes ./.env
+
 # Compilar el proyecto
 RUN npm run build
 
@@ -30,7 +33,7 @@ RUN npm ci --only=production
 
 # Copiar archivos compilados desde la etapa anterior
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/.env.example ./.env.example
+COPY --from=builder /app/.env ./.env
 
 # Crear directorio de logs con permisos adecuados
 RUN mkdir -p /app/logs && chown -R node:node /app

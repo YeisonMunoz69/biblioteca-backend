@@ -20,8 +20,8 @@ class CustomNamingStrategy
 
 export const databaseConfig: TypeOrmModuleOptions = {
   type: 'oracle',
-  host: 'localhost',
-  port: 1521,
+  //host: 'localhost',
+  //port: 1521,
   username: process.env.ORACLE_USER || 'system',
   password: process.env.ORACLE_PASSWORD || 'oracle',
   connectString:

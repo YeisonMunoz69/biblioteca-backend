@@ -40,14 +40,26 @@ spec:
           httpGet:
             path: /api
             port: 3000
-          initialDelaySeconds: 10
-          periodSeconds: 5
+          initialDelaySeconds: 240
+          periodSeconds: 15
+          timeoutSeconds: 10
+          failureThreshold: 10
         livenessProbe:
           httpGet:
             path: /api
             port: 3000
-          initialDelaySeconds: 15
-          periodSeconds: 10
+          initialDelaySeconds: 300  # Aumentado de 15 a 300 para evitar reinicios prematuros
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 10
+        # Verificación de disponibilidad de las dependencias antes de arrancar porque
+        lifecycle:
+          postStart:
+            exec:
+              command: 
+                - "sh"
+                - "-c"
+                - "until nc -z oracle-service 1521 && nc -z mongodb-service 27017 && nc -z redis-service 6379; do echo 'Esperando dependencias...'; sleep 10; done"
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -67,7 +79,7 @@ spec:
     spec:
       containers:
       - name: oracle
-        image: gvenzl/oracle-xe:18
+        image: gvenzl/oracle-xe:18-slim
         ports:
         - containerPort: 1521
         env:
@@ -78,6 +90,8 @@ spec:
               key: ORACLE_PASSWORD
         - name: ORACLE_CHARACTERSET
           value: AL32UTF8
+        - name: ORACLE_SKIP_RECONFIGURE
+          value: "true"  
         volumeMounts:
         - name: oracle-data
           mountPath: /opt/oracle/oradata
@@ -127,7 +141,7 @@ spec:
               key: MONGODB_PASSWORD
         - name: MONGO_INITDB_DATABASE
           valueFrom:
-            configMapRef:
+            configMapKeyRef:
               name: biblioteca-config
               key: MONGODB_DATABASE
         volumeMounts:
