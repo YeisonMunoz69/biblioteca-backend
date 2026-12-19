@@ -1,24 +1,37 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { AppModule } from './../src/app.module';
+import { AppController } from '../src/app.controller';
 
-describe('AppController (e2e)', () => {
+// Comprueba las rutas de estado sin abrir conexiones ni escribir datos de prueba.
+describe('Estado de la API (HTTP)', () => {
   let app: INestApplication;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      controllers: [AppController],
     }).compile();
-
-    app = moduleFixture.createNestApplication();
+    app = module.createNestApplication();
+    app.setGlobalPrefix('api');
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /api devuelve la identidad del servicio', async () => {
+    const { body } = await request(app.getHttpServer()).get('/api').expect(200);
+    expect(body.status).toBe('ok');
+    expect(body.message).toContain('Biblioteca API');
+  });
+
+  it('GET /api/health informa el estado del proceso', async () => {
+    const { body } = await request(app.getHttpServer())
+      .get('/api/health')
+      .expect(200);
+    expect(body.status).toBe('healthy');
+    expect(body.uptime).toBeGreaterThanOrEqual(0);
+    expect(Date.parse(body.timestamp)).toBeGreaterThan(0);
   });
 });

@@ -11,13 +11,13 @@ export declare class CategoriaController {
     findAll(nombre?: string): Promise<Categoria[]>;
     findCategoriasPrincipales(): Promise<Categoria[]>;
     findWithJerarquia(): Promise<Categoria[]>;
-    findOne(id: number): Promise<Categoria>;
     findSubcategorias(id: number): Promise<Categoria[]>;
     search(query: string): Promise<any[]>;
-    findCategoriasPopulares(limit?: number): Promise<any[]>;
+    findCategoriasPopulares(limit: number): Promise<any[]>;
     getRutaCompleta(id: number): Promise<{
         ruta: string;
     }>;
+    findOne(id: number): Promise<Categoria>;
     update(id: number, updateCategoriaDto: UpdateCategoriaDto): Promise<Categoria>;
     remove(id: number): Promise<void>;
 }

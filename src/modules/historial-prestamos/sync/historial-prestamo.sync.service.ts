@@ -27,6 +27,14 @@ export class HistorialPrestamoSyncService implements OnModuleInit {
       this.handleHistorialCreated(data),
     );
 
+    // Oracle inserta el historial como parte de la modificación del préstamo.
+    for (const evento of ['prestamo.devuelto', 'prestamo.updated']) {
+      this.eventBus.subscribe(evento, async ({ id }) => {
+        const cambios = await this.historialRepository.findByPrestamo(id);
+        for (const cambio of cambios) await this.syncHistorial(cambio);
+      });
+    }
+
     // Iniciar sincronización completa
     this.syncAll();
   }

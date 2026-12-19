@@ -35,14 +35,14 @@ let EditorialController = class EditorialController {
     async findWithLibros() {
         return this.editorialService.findWithLibros();
     }
-    async findOne(id) {
-        return this.editorialService.findOne(id);
-    }
     async search(query) {
         return this.editorialService.search(query);
     }
-    async getEditorialesPopulares(limit = 10) {
+    async getEditorialesPopulares(limit) {
         return this.editorialService.getEditorialesPopulares(limit);
+    }
+    async findOne(id) {
+        return this.editorialService.findOne(id);
     }
     async update(id, updateEditorialDto) {
         return this.editorialService.update(id, updateEditorialDto);
@@ -74,13 +74,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], EditorialController.prototype, "findWithLibros", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], EditorialController.prototype, "findOne", null);
-__decorate([
     (0, common_1.Get)('search'),
     __param(0, (0, common_1.Query)('q')),
     __metadata("design:type", Function),
@@ -89,11 +82,18 @@ __decorate([
 ], EditorialController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('populares'),
-    __param(0, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(10), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], EditorialController.prototype, "getEditorialesPopulares", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], EditorialController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

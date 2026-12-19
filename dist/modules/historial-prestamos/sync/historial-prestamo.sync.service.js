@@ -34,6 +34,13 @@ let HistorialPrestamoSyncService = class HistorialPrestamoSyncService {
     }
     onModuleInit() {
         this.eventBus.subscribe('historial.created', (data) => this.handleHistorialCreated(data));
+        for (const evento of ['prestamo.devuelto', 'prestamo.updated']) {
+            this.eventBus.subscribe(evento, async ({ id }) => {
+                const cambios = await this.historialRepository.findByPrestamo(id);
+                for (const cambio of cambios)
+                    await this.syncHistorial(cambio);
+            });
+        }
         this.syncAll();
     }
     async syncAll() {

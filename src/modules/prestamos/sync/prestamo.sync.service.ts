@@ -34,6 +34,10 @@ export class PrestamoSyncService implements OnModuleInit {
       this.handlePrestamoDevuelto(data),
     );
 
+    this.eventBus.subscribe('prestamo.deleted', async ({ id }) => {
+      await this.prestamoModel.deleteOne({ id });
+    });
+
     // Suscribirse a eventos relacionados
     this.eventBus.subscribe('historial.created', (data) =>
       this.handleHistorialCreated(data),

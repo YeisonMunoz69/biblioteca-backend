@@ -13,12 +13,14 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EventBusService = void 0;
+const node_crypto_1 = require("node:crypto");
 const common_1 = require("@nestjs/common");
 const ioredis_1 = require("@nestjs-modules/ioredis");
 const ioredis_2 = require("ioredis");
 let EventBusService = class EventBusService {
     constructor(redis) {
         this.redis = redis;
+        this.origin = (0, node_crypto_1.randomUUID)();
         this.handlers = new Map();
     }
     async onModuleInit() {
@@ -31,6 +33,8 @@ let EventBusService = class EventBusService {
             if (channel === 'events') {
                 try {
                     const event = JSON.parse(message);
+                    if (event.origin === this.origin)
+                        return;
                     await this.processEvent(event);
                 }
                 catch (error) {
@@ -39,9 +43,12 @@ let EventBusService = class EventBusService {
             }
         });
     }
+    onModuleDestroy() {
+        this.subscriber?.disconnect();
+    }
     async publish(event) {
         event.timestamp = event.timestamp || new Date();
-        await this.redis.publish('events', JSON.stringify(event));
+        await this.redis.publish('events', JSON.stringify({ ...event, origin: this.origin }));
         await this.processEvent(event);
     }
     subscribe(eventName, handler) {

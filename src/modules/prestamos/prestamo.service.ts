@@ -2,13 +2,14 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
+import { In, IsNull } from 'typeorm';
 import { Prestamo } from './entities/prestamo.entity';
 import { PrestamoRepository } from './repositories/prestamo.repository';
 import { CreatePrestamoDto } from './dto/create-prestamo.dto';
 import { UpdatePrestamoDto } from './dto/update-prestamo.dto';
 import { DevolverPrestamoDto } from './dto/devolver-prestamo.dto';
-import { EjemplarRepository } from './../ejemplares/repositories/ejemplar.repository';
 import { EventBusService } from '../../common/events/event-bus.service';
 import { PrestamoReadModel } from './read-models/prestamo.read-model';
 
@@ -16,75 +17,63 @@ import { PrestamoReadModel } from './read-models/prestamo.read-model';
 export class PrestamoService {
   constructor(
     private prestamoRepository: PrestamoRepository,
-    private ejemplarRepository: EjemplarRepository,
     private prestamoReadModel: PrestamoReadModel,
     private eventBus: EventBusService,
   ) {}
 
-  async create(createPrestamoDto: CreatePrestamoDto): Promise<Prestamo> {
-    // Los triggers de Oracle se encargarán de:
-    // 1. Verificar que el ejemplar esté disponible
-    // 2. Establecer la fecha de devolución según el tipo de usuario
-    // 3. Verificar que el usuario no exceda su límite de préstamos
-    // 4. Actualizar el estado del ejemplar a 'prestado'
-
-    // Crear el préstamo con los datos básicos
-    const prestamo = this.prestamoRepository.create({
-      ...createPrestamoDto,
-      estado: 'activo', // Estado inicial
-    });
-
-    // Procesar la fecha de préstamo
-    if (createPrestamoDto.fechaPrestamo) {
-      try {
-        const fecha = new Date(createPrestamoDto.fechaPrestamo);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        prestamo.fechaPrestamo = fecha;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaPrestamo',
-        );
-      }
-    } else {
-      // Si no se proporciona fecha, usar la fecha actual
-      prestamo.fechaPrestamo = new Date();
+  // La proyección de MongoDB se usa solo para consultas. Las modificaciones
+  // necesitan el identificador y el estado actuales de la fila de Oracle.
+  private async buscarEnOracle(id: number): Promise<Prestamo> {
+    const prestamo = await this.prestamoRepository.findOneBy({ id });
+    if (!prestamo) {
+      throw new NotFoundException(`No se encontró un préstamo con el ID ${id}`);
     }
+    return prestamo;
+  }
 
-    // Procesar la fecha de devolución prevista si está presente
-    if (createPrestamoDto.fechaDevolucionPrevista) {
-      try {
-        const fecha = new Date(createPrestamoDto.fechaDevolucionPrevista);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        prestamo.fechaDevolucionPrevista = fecha;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaDevolucionPrevista',
-        );
-      }
-    }
-
-    // Guardar el préstamo en Oracle
-    const prestamoCreado = await this.prestamoRepository.save(prestamo);
-
-    // Publicar evento para sincronización con MongoDB
+  private async publicarCambio(
+    id: number,
+    name: 'prestamo.created' | 'prestamo.updated' | 'prestamo.devuelto',
+  ): Promise<Prestamo> {
+    // Los disparadores pueden cambiar el estado y la fecha de vencimiento.
+    const prestamo = await this.buscarEnOracle(id);
+    const { usuarioId, ejemplarId } = prestamo;
     await this.eventBus.publish({
-      name: 'prestamo.created',
-      data: { id: prestamoCreado.id },
+      name,
+      data: { id, usuarioId, ejemplarId },
       timestamp: new Date(),
-      aggregateId: prestamoCreado.id,
+      aggregateId: id,
     });
+    return prestamo;
+  }
 
-    return prestamoCreado;
+  async create(dto: CreatePrestamoDto): Promise<Prestamo> {
+    const prestamo = this.prestamoRepository.create({
+      usuarioId: dto.usuarioId,
+      ejemplarId: dto.ejemplarId,
+      fechaPrestamo: dto.fechaPrestamo
+        ? new Date(dto.fechaPrestamo)
+        : new Date(),
+      estado: 'activo',
+    });
+    try {
+      const { id } = await this.prestamoRepository.save(prestamo);
+      return this.publicarCambio(id, 'prestamo.created');
+    } catch (error) {
+      const numero = error.driverError?.errorNum ?? error.errorNum;
+      if (numero === 20001) {
+        throw new ConflictException('El ejemplar no está disponible');
+      }
+      if (numero === 20002) {
+        throw new ConflictException(
+          'El usuario alcanzó su límite de préstamos',
+        );
+      }
+      if (numero === 1403 || numero === 2291) {
+        throw new NotFoundException('No se encontró el usuario o el ejemplar');
+      }
+      throw error;
+    }
   }
 
   async findAll(): Promise<any[]> {
@@ -219,170 +208,80 @@ export class PrestamoService {
     return this.prestamoRepository.findPrestamosAtrasadosByUsuario(usuarioId);
   }
 
-  async update(
-    id: number,
-    updatePrestamoDto: UpdatePrestamoDto,
-  ): Promise<Prestamo> {
-    const prestamo = await this.findOne(id);
-
-    // Crear una copia del DTO para no modificar el original
-    const dtoCopy = { ...updatePrestamoDto };
-
-    // Procesar fechaPrestamo si está presente
-    if (dtoCopy.fechaPrestamo) {
-      try {
-        const fecha = new Date(dtoCopy.fechaPrestamo);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        // Asignar directamente al prestamo
-        prestamo.fechaPrestamo = fecha;
-
-        // Eliminar del DTO para evitar doble procesamiento
-        delete dtoCopy.fechaPrestamo;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaPrestamo',
-        );
-      }
+  async update(id: number, dto: UpdatePrestamoDto): Promise<Prestamo> {
+    const actual = await this.buscarEnOracle(id);
+    if (
+      (dto.usuarioId !== undefined && dto.usuarioId !== actual.usuarioId) ||
+      (dto.ejemplarId !== undefined && dto.ejemplarId !== actual.ejemplarId)
+    ) {
+      throw new BadRequestException(
+        'El usuario y el ejemplar pertenecen al préstamo original',
+      );
     }
-
-    // Procesar fechaDevolucionPrevista si está presente
-    if (dtoCopy.fechaDevolucionPrevista) {
-      try {
-        const fecha = new Date(dtoCopy.fechaDevolucionPrevista);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        // Asignar directamente al prestamo
-        prestamo.fechaDevolucionPrevista = fecha;
-
-        // Eliminar del DTO para evitar doble procesamiento
-        delete dtoCopy.fechaDevolucionPrevista;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaDevolucionPrevista',
-        );
+    if (dto.estado === 'devuelto' || dto.fechaDevolucionReal != null) {
+      if (
+        dto.fechaPrestamo ||
+        dto.fechaDevolucionPrevista ||
+        (dto.estado && dto.estado !== 'devuelto')
+      ) {
+        throw new BadRequestException('Registra la devolución por separado');
       }
+      return this.devolverPrestamo(id, {
+        fechaDevolucionReal: dto.fechaDevolucionReal,
+      });
     }
-
-    if (dtoCopy.fechaDevolucionReal) {
-      try {
-        const fecha = new Date(dtoCopy.fechaDevolucionReal);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        // Asignar directamente al prestamo
-        prestamo.fechaDevolucionReal = fecha;
-
-        // Eliminar del DTO para evitar doble procesamiento
-        delete dtoCopy.fechaDevolucionReal;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaDevolucionReal',
-        );
-      }
+    const cambios: Partial<Prestamo> = {};
+    if (dto.fechaPrestamo) cambios.fechaPrestamo = new Date(dto.fechaPrestamo);
+    if (dto.fechaDevolucionPrevista) {
+      cambios.fechaDevolucionPrevista = new Date(dto.fechaDevolucionPrevista);
     }
+    if (dto.estado) cambios.estado = dto.estado;
+    if (!Object.keys(cambios).length) return actual;
+    await this.modificarAbierto(id, cambios);
+    return this.publicarCambio(id, 'prestamo.updated');
+  }
 
-    // Mezclar el resto de los cambios
-    this.prestamoRepository.merge(prestamo, dtoCopy);
-
-    // Guardar en Oracle
-    const prestamoActualizado = await this.prestamoRepository.save(prestamo);
-
-    // Publicar evento para sincronización con MongoDB
-    await this.eventBus.publish({
-      name: 'prestamo.updated',
-      data: { id: prestamoActualizado.id },
-      timestamp: new Date(),
-      aggregateId: prestamoActualizado.id,
-    });
-
-    return prestamoActualizado;
+  private async modificarAbierto(id: number, cambios: Partial<Prestamo>) {
+    const resultado = await this.prestamoRepository.update(
+      { id, fechaDevolucionReal: IsNull(), estado: In(['activo', 'atrasado']) },
+      cambios,
+    );
+    if (resultado.affected === 0) {
+      await this.buscarEnOracle(id);
+      throw new BadRequestException('Este préstamo ya ha sido devuelto');
+    }
   }
 
   async devolverPrestamo(
     id: number,
-    devolverPrestamoDto: DevolverPrestamoDto,
+    dto: DevolverPrestamoDto,
   ): Promise<Prestamo> {
-    const prestamo = await this.findOne(id);
-
-    // Verificar que el préstamo esté activo o atrasado
-    if (prestamo.estado === 'devuelto') {
-      throw new BadRequestException('Este préstamo ya ha sido devuelto');
-    }
-
-    // Procesar la fecha de devolución real
-    if (devolverPrestamoDto.fechaDevolucionReal) {
-      try {
-        const fecha = new Date(devolverPrestamoDto.fechaDevolucionReal);
-
-        // Verificar que la fecha sea válida
-        if (isNaN(fecha.getTime())) {
-          throw new Error('Fecha inválida');
-        }
-
-        prestamo.fechaDevolucionReal = fecha;
-      } catch (error) {
-        throw new BadRequestException(
-          'Formato de fecha inválido para fechaDevolucionReal',
-        );
-      }
-    } else {
-      // Si no se proporciona fecha, usar la fecha actual
-      prestamo.fechaDevolucionReal = new Date();
-    }
-
-    // Establecer el estado del préstamo como 'devuelto'
-    prestamo.estado = 'devuelto';
-
-    // Buscar el ejemplar asociado y actualizarlo a 'disponible'
-    const ejemplar = await this.ejemplarRepository.findOne({
-      where: { id: prestamo.ejemplarId },
-    });
-
-    if (ejemplar) {
-      // Cambiar el estado del ejemplar a 'disponible'
-      ejemplar.estado = 'disponible';
-      // Guardar el ejemplar actualizado
-      await this.ejemplarRepository.save(ejemplar);
-    } else {
-      throw new NotFoundException(
-        `No se encontró el ejemplar con ID ${prestamo.ejemplarId}`,
+    // Un único UPDATE deja a Oracle registrar el historial y liberar el ejemplar
+    // en la misma operación. La condición evita dos devoluciones concurrentes.
+    const fecha = dto.fechaDevolucionReal
+      ? new Date(dto.fechaDevolucionReal)
+      : new Date();
+    if (Number.isNaN(fecha.getTime())) {
+      throw new BadRequestException(
+        'Formato de fecha inválido para fechaDevolucionReal',
       );
     }
-
-    // Guardar el préstamo actualizado en Oracle
-    const prestamoActualizado = await this.prestamoRepository.save(prestamo);
-
-    // Publicar evento para sincronización con MongoDB
-    await this.eventBus.publish({
-      name: 'prestamo.devuelto',
-      data: { id: prestamoActualizado.id },
-      timestamp: new Date(),
-      aggregateId: prestamoActualizado.id,
-    });
-
-    return prestamoActualizado;
+    await this.modificarAbierto(id, { fechaDevolucionReal: fecha });
+    return this.publicarCambio(id, 'prestamo.devuelto');
   }
 
   async remove(id: number): Promise<void> {
-    const prestamo = await this.findOne(id);
+    const prestamo = await this.buscarEnOracle(id);
+    if (prestamo.estado !== 'devuelto') {
+      throw new ConflictException(
+        'Devuelve el ejemplar antes de eliminar el préstamo',
+      );
+    }
+    const { usuarioId, ejemplarId } = prestamo;
     await this.prestamoRepository.remove(prestamo);
-
-    // Publicar evento para sincronización con MongoDB
     await this.eventBus.publish({
       name: 'prestamo.deleted',
-      data: { id },
+      data: { id, usuarioId, ejemplarId },
       timestamp: new Date(),
       aggregateId: id,
     });
@@ -393,7 +292,7 @@ export class PrestamoService {
   async findPrestamosPorVencer(diasMargen: number): Promise<any[]> {
     try {
       // Esta consulta es más eficiente en MongoDB
-      return this.prestamoReadModel.findPrestamosPorVencer(diasMargen);
+      return await this.prestamoReadModel.findPrestamosPorVencer(diasMargen);
     } catch (error) {
       console.error('Error al leer de MongoDB, fallback a Oracle:', error);
 
@@ -420,7 +319,7 @@ export class PrestamoService {
   async findPrestamosPorLibro(libroId: number): Promise<any[]> {
     try {
       // Esta consulta es más eficiente en MongoDB
-      return this.prestamoReadModel.findPrestamosPorLibro(libroId);
+      return await this.prestamoReadModel.findPrestamosPorLibro(libroId);
     } catch (error) {
       console.error('Error al leer de MongoDB, fallback a Oracle:', error);
 
@@ -439,7 +338,7 @@ export class PrestamoService {
   async calcularEstadisticasPrestamos(): Promise<any> {
     try {
       // Esta operación es mucho más eficiente en MongoDB
-      return this.prestamoReadModel.calcularEstadisticasPrestamos();
+      return await this.prestamoReadModel.calcularEstadisticasPrestamos();
     } catch (error) {
       console.error('Error al calcular estadísticas desde MongoDB:', error);
 

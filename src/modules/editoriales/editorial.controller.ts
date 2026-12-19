@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
   HttpStatus,
@@ -45,11 +46,6 @@ export class EditorialController {
     return this.editorialService.findWithLibros();
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Editorial> {
-    return this.editorialService.findOne(id);
-  }
-
   @Get('search')
   async search(@Query('q') query: string): Promise<any[]> {
     return this.editorialService.search(query);
@@ -57,9 +53,14 @@ export class EditorialController {
 
   @Get('populares')
   async getEditorialesPopulares(
-    @Query('limit') limit: number = 10,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
   ): Promise<any[]> {
     return this.editorialService.getEditorialesPopulares(limit);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Editorial> {
+    return this.editorialService.findOne(id);
   }
 
   @Patch(':id')

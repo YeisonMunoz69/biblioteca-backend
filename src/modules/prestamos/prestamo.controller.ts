@@ -8,6 +8,7 @@ import {
   Delete,
   Query,
   ParseIntPipe,
+  DefaultValuePipe,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -56,7 +57,8 @@ export class PrestamoController {
 
   @Get('por-vencer')
   async findPrestamosPorVencer(
-    @Query('diasMargen', ParseIntPipe) diasMargen: number = 3,
+    @Query('diasMargen', new DefaultValuePipe(3), ParseIntPipe)
+    diasMargen: number,
   ): Promise<any[]> {
     return this.prestamoService.findPrestamosPorVencer(diasMargen);
   }

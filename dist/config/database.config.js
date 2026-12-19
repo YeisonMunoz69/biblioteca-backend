@@ -14,8 +14,6 @@ class CustomNamingStrategy extends typeorm_1.DefaultNamingStrategy {
 }
 exports.databaseConfig = {
     type: 'oracle',
-    host: 'localhost',
-    port: 1521,
     username: process.env.ORACLE_USER || 'system',
     password: process.env.ORACLE_PASSWORD || 'oracle',
     connectString: process.env.ORACLE_CONNECTION_STRING || 'localhost:1521/XEPDB1',

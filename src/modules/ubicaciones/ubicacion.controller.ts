@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
   HttpStatus,
@@ -53,11 +54,6 @@ export class UbicacionController {
     return this.ubicacionService.findAll();
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Ubicacion> {
-    return this.ubicacionService.findOne(id);
-  }
-
   @Get('search')
   async search(@Query('q') query: string): Promise<any[]> {
     return this.ubicacionService.search(query);
@@ -65,7 +61,7 @@ export class UbicacionController {
 
   @Get('mas-ejemplares')
   async getUbicacionesConMasEjemplares(
-    @Query('limit') limit: number = 10,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
   ): Promise<any[]> {
     return this.ubicacionService.getUbicacionesConMasEjemplares(limit);
   }
@@ -78,6 +74,11 @@ export class UbicacionController {
   @Get('estadisticas-por-edificio')
   async getEstadisticasPorEdificio(): Promise<any[]> {
     return this.ubicacionService.getEstadisticasPorEdificio();
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Ubicacion> {
+    return this.ubicacionService.findOne(id);
   }
 
   @Patch(':id')

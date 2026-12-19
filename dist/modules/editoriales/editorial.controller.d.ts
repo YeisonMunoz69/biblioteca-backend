@@ -10,9 +10,9 @@ export declare class EditorialController {
     create(createEditorialDto: CreateEditorialDto): Promise<Editorial>;
     findAll(nombre?: string): Promise<Editorial[]>;
     findWithLibros(): Promise<Editorial[]>;
-    findOne(id: number): Promise<Editorial>;
     search(query: string): Promise<any[]>;
-    getEditorialesPopulares(limit?: number): Promise<any[]>;
+    getEditorialesPopulares(limit: number): Promise<any[]>;
+    findOne(id: number): Promise<Editorial>;
     update(id: number, updateEditorialDto: UpdateEditorialDto): Promise<Editorial>;
     remove(id: number): Promise<void>;
 }

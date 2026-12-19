@@ -10,9 +10,9 @@ export declare class AutorController {
     create(createAutorDto: CreateAutorDto): Promise<Autor>;
     findAll(nombre?: string, apellido?: string, nacionalidad?: string): Promise<Autor[]>;
     findWithLibros(): Promise<Autor[]>;
-    findOne(id: number): Promise<Autor>;
     search(query: string): Promise<any[]>;
-    getTopAutores(limit?: number): Promise<any[]>;
+    getTopAutores(limit: number): Promise<any[]>;
+    findOne(id: number): Promise<Autor>;
     update(id: number, updateAutorDto: UpdateAutorDto): Promise<Autor>;
     remove(id: number): Promise<void>;
 }

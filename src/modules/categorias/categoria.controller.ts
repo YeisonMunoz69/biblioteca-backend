@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
   HttpStatus,
@@ -47,11 +48,6 @@ export class CategoriaController {
     return this.categoriaService.findWithJerarquia();
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Categoria> {
-    return this.categoriaService.findOne(id);
-  }
-
   @Get(':id/subcategorias')
   async findSubcategorias(
     @Param('id', ParseIntPipe) id: number,
@@ -66,7 +62,7 @@ export class CategoriaController {
 
   @Get('populares')
   async findCategoriasPopulares(
-    @Query('limit') limit: number = 10,
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
   ): Promise<any[]> {
     return this.categoriaReadModel.findCategoriasPopulares(limit);
   }
@@ -77,6 +73,11 @@ export class CategoriaController {
   ): Promise<{ ruta: string }> {
     const ruta = await this.categoriaReadModel.getRutaCompleta(id);
     return { ruta };
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Categoria> {
+    return this.categoriaService.findOne(id);
   }
 
   @Patch(':id')

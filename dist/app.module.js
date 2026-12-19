@@ -21,6 +21,7 @@ const ubicacion_module_1 = require("./modules/ubicaciones/ubicacion.module");
 const ejemplar_module_1 = require("./modules/ejemplares/ejemplar.module");
 const prestamo_module_1 = require("./modules/prestamos/prestamo.module");
 const historial_prestamo_module_1 = require("./modules/historial-prestamos/historial-prestamo.module");
+const app_controller_1 = require("./app.controller");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -43,6 +44,8 @@ exports.AppModule = AppModule = __decorate([
             prestamo_module_1.PrestamoModule,
             historial_prestamo_module_1.HistorialPrestamoModule,
         ],
+        controllers: [app_controller_1.AppController],
+        providers: [],
     })
 ], AppModule);
 //# sourceMappingURL=app.module.js.map

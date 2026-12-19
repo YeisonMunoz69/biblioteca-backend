@@ -9,11 +9,11 @@ export declare class UbicacionController {
     constructor(ubicacionService: UbicacionService, ubicacionReadModel: UbicacionReadModel);
     create(createUbicacionDto: CreateUbicacionDto): Promise<Ubicacion>;
     findAll(edificio?: string, piso?: string, seccion?: string): Promise<Ubicacion[]>;
-    findOne(id: number): Promise<Ubicacion>;
     search(query: string): Promise<any[]>;
-    getUbicacionesConMasEjemplares(limit?: number): Promise<any[]>;
+    getUbicacionesConMasEjemplares(limit: number): Promise<any[]>;
     getUbicacionesConMasDisponibilidad(): Promise<any[]>;
     getEstadisticasPorEdificio(): Promise<any[]>;
+    findOne(id: number): Promise<Ubicacion>;
     update(id: number, updateUbicacionDto: UpdateUbicacionDto): Promise<Ubicacion>;
     remove(id: number): Promise<void>;
 }

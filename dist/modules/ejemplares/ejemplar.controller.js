@@ -38,20 +38,20 @@ let EjemplarController = class EjemplarController {
         }
         return this.ejemplarService.findAll();
     }
-    async findOne(id) {
-        return this.ejemplarService.findOne(id);
-    }
     async findByLibro(id) {
         return this.ejemplarService.findByLibro(id);
     }
     async search(query) {
         return this.ejemplarService.search(query);
     }
-    async findMasPrestados(limit = 10) {
+    async findMasPrestados(limit) {
         return this.ejemplarService.findMasPrestados(limit);
     }
     async countByLibro(libroId) {
         return this.ejemplarService.countByLibro(libroId);
+    }
+    async findOne(id) {
+        return this.ejemplarService.findOne(id);
     }
     async update(id, updateEjemplarDto) {
         return this.ejemplarService.update(id, updateEjemplarDto);
@@ -81,13 +81,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], EjemplarController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], EjemplarController.prototype, "findOne", null);
-__decorate([
     (0, common_1.Get)('libro/:id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
@@ -103,7 +96,7 @@ __decorate([
 ], EjemplarController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('mas-prestados'),
-    __param(0, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(10), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
@@ -115,6 +108,13 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], EjemplarController.prototype, "countByLibro", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], EjemplarController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

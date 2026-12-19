@@ -40,7 +40,7 @@ let PrestamoController = class PrestamoController {
         }
         return this.prestamoService.findAll();
     }
-    async findPrestamosPorVencer(diasMargen = 3) {
+    async findPrestamosPorVencer(diasMargen) {
         return this.prestamoService.findPrestamosPorVencer(diasMargen);
     }
     async findPrestamosPorLibro(libroId) {
@@ -94,7 +94,7 @@ __decorate([
 ], PrestamoController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)('por-vencer'),
-    __param(0, (0, common_1.Query)('diasMargen', common_1.ParseIntPipe)),
+    __param(0, (0, common_1.Query)('diasMargen', new common_1.DefaultValuePipe(3), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)

@@ -1,22 +1,22 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 
 describe('AppController', () => {
-  let appController: AppController;
+  const controller = new AppController();
 
-  beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
-
-    appController = app.get<AppController>(AppController);
+  it('identifica la API y registra la hora de respuesta', () => {
+    const result = controller.getHealth();
+    expect(result).toEqual({
+      status: 'ok',
+      message: 'Biblioteca API está funcionando correctamente!',
+      timestamp: expect.any(String),
+    });
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+  it('informa el tiempo de actividad del proceso', () => {
+    expect(controller.getHealthCheck()).toEqual({
+      status: 'healthy',
+      uptime: expect.any(Number),
+      timestamp: expect.any(String),
     });
   });
 });

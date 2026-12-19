@@ -36,6 +36,9 @@ let PrestamoSyncService = class PrestamoSyncService {
         this.eventBus.subscribe('prestamo.created', (data) => this.handlePrestamoCreated(data));
         this.eventBus.subscribe('prestamo.updated', (data) => this.handlePrestamoUpdated(data));
         this.eventBus.subscribe('prestamo.devuelto', (data) => this.handlePrestamoDevuelto(data));
+        this.eventBus.subscribe('prestamo.deleted', async ({ id }) => {
+            await this.prestamoModel.deleteOne({ id });
+        });
         this.eventBus.subscribe('historial.created', (data) => this.handleHistorialCreated(data));
         this.syncAll();
     }

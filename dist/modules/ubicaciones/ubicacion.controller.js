@@ -38,13 +38,10 @@ let UbicacionController = class UbicacionController {
         }
         return this.ubicacionService.findAll();
     }
-    async findOne(id) {
-        return this.ubicacionService.findOne(id);
-    }
     async search(query) {
         return this.ubicacionService.search(query);
     }
-    async getUbicacionesConMasEjemplares(limit = 10) {
+    async getUbicacionesConMasEjemplares(limit) {
         return this.ubicacionService.getUbicacionesConMasEjemplares(limit);
     }
     async getUbicacionesConMasDisponibilidad() {
@@ -52,6 +49,9 @@ let UbicacionController = class UbicacionController {
     }
     async getEstadisticasPorEdificio() {
         return this.ubicacionService.getEstadisticasPorEdificio();
+    }
+    async findOne(id) {
+        return this.ubicacionService.findOne(id);
     }
     async update(id, updateUbicacionDto) {
         return this.ubicacionService.update(id, updateUbicacionDto);
@@ -79,13 +79,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], UbicacionController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], UbicacionController.prototype, "findOne", null);
-__decorate([
     (0, common_1.Get)('search'),
     __param(0, (0, common_1.Query)('q')),
     __metadata("design:type", Function),
@@ -94,7 +87,7 @@ __decorate([
 ], UbicacionController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('mas-ejemplares'),
-    __param(0, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(10), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
@@ -111,6 +104,13 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], UbicacionController.prototype, "getEstadisticasPorEdificio", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], UbicacionController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

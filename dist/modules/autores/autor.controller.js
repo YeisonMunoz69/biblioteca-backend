@@ -45,14 +45,14 @@ let AutorController = class AutorController {
     async findWithLibros() {
         return this.autorService.findWithLibros();
     }
-    async findOne(id) {
-        return this.autorService.findOne(id);
-    }
     async search(query) {
         return this.autorReadModel.search(query);
     }
-    async getTopAutores(limit = 5) {
+    async getTopAutores(limit) {
         return this.autorReadModel.getTopAutores(limit);
+    }
+    async findOne(id) {
+        return this.autorService.findOne(id);
     }
     async update(id, updateAutorDto) {
         return this.autorService.update(id, updateAutorDto);
@@ -86,13 +86,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], AutorController.prototype, "findWithLibros", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], AutorController.prototype, "findOne", null);
-__decorate([
     (0, common_1.Get)('search'),
     __param(0, (0, common_1.Query)('q')),
     __metadata("design:type", Function),
@@ -101,11 +94,18 @@ __decorate([
 ], AutorController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('top'),
-    __param(0, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(5), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], AutorController.prototype, "getTopAutores", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], AutorController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

@@ -1,30 +1,20 @@
--- Script DDL para sistema de biblioteca universitaria en Oracle 18c
+-- Inicialización de una biblioteca nueva en Oracle XE (SQL*Plus).
+-- No elimina objetos existentes. Para otra instalación usa un esquema vacío.
+WHENEVER SQLERROR EXIT FAILURE ROLLBACK
+SET DEFINE OFF
+SET SQLBLANKLINES ON
 
--- Eliminación de tablas en orden inverso a su dependencia
-DROP TABLE Historial_Prestamos CASCADE CONSTRAINTS;
-DROP TABLE Libros_Categorias CASCADE CONSTRAINTS;
-DROP TABLE Libros_Autores CASCADE CONSTRAINTS;
-DROP TABLE Prestamos CASCADE CONSTRAINTS;
-DROP TABLE Ejemplares CASCADE CONSTRAINTS;
-DROP TABLE Ubicaciones CASCADE CONSTRAINTS;
-DROP TABLE Categorias CASCADE CONSTRAINTS;
-DROP TABLE Libros CASCADE CONSTRAINTS;
-DROP TABLE Autores CASCADE CONSTRAINTS;
-DROP TABLE Editoriales CASCADE CONSTRAINTS;
-DROP TABLE Usuarios CASCADE CONSTRAINTS;
+DECLARE
+    v_objetos NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_objetos FROM user_objects
+    WHERE object_type IN ('TABLE', 'SEQUENCE', 'TRIGGER');
+    IF v_objetos > 0 THEN
+        RAISE_APPLICATION_ERROR(-20007, 'La biblioteca requiere un esquema nuevo y vacio');
+    END IF;
+END;
+/
 
--- Eliminación de secuencias
-DROP SEQUENCE seq_historial_id;
-DROP SEQUENCE seq_prestamo_id;
-DROP SEQUENCE seq_ejemplar_id;
-DROP SEQUENCE seq_ubicacion_id;
-DROP SEQUENCE seq_categoria_id;
-DROP SEQUENCE seq_autor_id;
-DROP SEQUENCE seq_libro_id;
-DROP SEQUENCE seq_editorial_id;
-DROP SEQUENCE seq_usuario_id;
-
--- Tabla Usuarios
 CREATE TABLE Usuarios (
     usuario_id NUMBER PRIMARY KEY,
     nombre VARCHAR2(50) NOT NULL,
@@ -270,7 +260,7 @@ BEGIN
   -- Obtener el tipo de usuario
   SELECT tipo_usuario INTO v_tipo_usuario
   FROM Usuarios
-  WHERE usuario_id = :NEW.usuario_id;
+  WHERE usuario_id = :NEW.usuario_id FOR UPDATE;
   
   -- Contar préstamos activos
   SELECT COUNT(*) INTO v_cantidad
@@ -325,7 +315,7 @@ DECLARE
 BEGIN
     SELECT estado INTO v_estado
     FROM Ejemplares
-    WHERE ejemplar_id = :NEW.ejemplar_id;
+    WHERE ejemplar_id = :NEW.ejemplar_id FOR UPDATE;
     
     IF v_estado != 'disponible' THEN
         RAISE_APPLICATION_ERROR(-20001, 'No se puede prestar un ejemplar que no está disponible');
@@ -478,91 +468,19 @@ END;
 -- 9. Trigger que registra un historial de cambios en los préstamos
 -- Modificación del trigger que registra historial de cambios
 CREATE OR REPLACE TRIGGER trg_historial_prestamos
-AFTER UPDATE OF estado ON Prestamos
+AFTER UPDATE ON Prestamos
 FOR EACH ROW
 WHEN (NEW.estado != OLD.estado)
-DECLARE
-  v_count NUMBER;
-  v_historial_id NUMBER;
 BEGIN
-  -- Verificar si ya existe un registro para este cambio exacto (evitar duplicados)
-  SELECT COUNT(*) INTO v_count
-  FROM Historial_Prestamos
-  WHERE prestamo_id = :NEW.prestamo_id
-  AND estado_anterior = :OLD.estado
-  AND estado_nuevo = :NEW.estado
-  AND usuario_id = :NEW.usuario_id
-  AND ejemplar_id = :NEW.ejemplar_id;
-  
-  -- Solo insertar si no existe un registro idéntico
-  IF v_count = 0 THEN
-    -- Obtener el siguiente valor de la secuencia
-    BEGIN
-      SELECT seq_historial_id.NEXTVAL INTO v_historial_id FROM dual;
-    EXCEPTION 
-      WHEN OTHERS THEN
-        -- Si hay algún error con la secuencia, manejar el error
-        v_historial_id := NULL;
-        FOR r IN (SELECT MAX(historial_id) + 1 AS next_id FROM Historial_Prestamos) LOOP
-          v_historial_id := r.next_id;
-        END LOOP;
-        IF v_historial_id IS NULL THEN
-          v_historial_id := 1;
-        END IF;
-    END;
-    
-    -- Intentar la inserción con el nuevo ID
-    BEGIN
-      INSERT INTO Historial_Prestamos (
-          historial_id,
-          prestamo_id,
-          usuario_id,
-          ejemplar_id,
-          estado_anterior,
-          estado_nuevo,
-          fecha_cambio,
-          usuario_db
-      ) VALUES (
-          v_historial_id,
-          :NEW.prestamo_id,
-          :NEW.usuario_id,
-          :NEW.ejemplar_id,
-          :OLD.estado,
-          :NEW.estado,
-          SYSDATE,
-          USER
-      );
-    EXCEPTION
-      WHEN DUP_VAL_ON_INDEX THEN
-        -- Si hay una violación de unicidad, incrementar el ID e intentar de nuevo
-        INSERT INTO Historial_Prestamos (
-            historial_id,
-            prestamo_id,
-            usuario_id,
-            ejemplar_id,
-            estado_anterior,
-            estado_nuevo,
-            fecha_cambio,
-            usuario_db
-        ) VALUES (
-            v_historial_id + 1,
-            :NEW.prestamo_id,
-            :NEW.usuario_id,
-            :NEW.ejemplar_id,
-            :OLD.estado,
-            :NEW.estado,
-            SYSDATE,
-            USER
-        );
-    END;
-  END IF;
+    INSERT INTO Historial_Prestamos (
+        historial_id, prestamo_id, usuario_id, ejemplar_id,
+        estado_anterior, estado_nuevo, fecha_cambio, usuario_db
+    ) VALUES (
+        seq_historial_id.NEXTVAL, :NEW.prestamo_id, :NEW.usuario_id, :NEW.ejemplar_id,
+        :OLD.estado, :NEW.estado, SYSDATE, USER
+    );
 END;
 /
-
-
-
-------------------------------------------------------------------------------------
-
 
 -- Script DML para sistema de biblioteca universitaria en Oracle 18c
 
@@ -2667,8 +2585,8 @@ INSERT INTO Prestamos (
   3,                    -- ejemplar 3
   TO_DATE('10-03-2025','DD-MM-YYYY'),
   TO_DATE('25-03-2025','DD-MM-YYYY'),  -- +15 días
-  TO_DATE('23-03-2025','DD-MM-YYYY'),
-  'devuelto'
+  NULL,
+  'activo'
 );
 
 INSERT INTO Prestamos (
@@ -2685,8 +2603,8 @@ INSERT INTO Prestamos (
   4,                    -- ejemplar 4
   TO_DATE('20-04-2025','DD-MM-YYYY'),
   TO_DATE('27-04-2025','DD-MM-YYYY'),  -- +7 días
-  TO_DATE('30-04-2025','DD-MM-YYYY'),
-  'atrasado'
+  NULL,
+  'activo'
 );
 
 INSERT INTO Prestamos (
@@ -2708,65 +2626,10 @@ INSERT INTO Prestamos (
 );
 
 
--- 12. Inserción en tabla Historial_Prestamos (3 registros de ejemplo)
-INSERT INTO Historial_Prestamos (
-  historial_id,
-  prestamo_id,
-  usuario_id,
-  ejemplar_id,
-  estado_anterior,
-  estado_nuevo,
-  fecha_cambio,
-  usuario_db
-) VALUES (
-  1,
-  3,    -- préstamo devuelto
-  5,
-  3,
-  'activo',
-  'devuelto',
-  SYSDATE,
-  USER
-);
-
-INSERT INTO Historial_Prestamos (
-  historial_id,
-  prestamo_id,
-  usuario_id,
-  ejemplar_id,
-  estado_anterior,
-  estado_nuevo,
-  fecha_cambio,
-  usuario_db
-) VALUES (
-  2,
-  4,    -- préstamo atrasado
-  2,
-  4,
-  'activo',
-  'atrasado',
-  SYSDATE,
-  USER
-);
-
-INSERT INTO Historial_Prestamos (
-  historial_id,
-  prestamo_id,
-  usuario_id,
-  ejemplar_id,
-  estado_anterior,
-  estado_nuevo,
-  fecha_cambio,
-  usuario_db
-) VALUES (
-  3,
-  2,    -- préstamo devuelto anticipadamente
-  3,
-  2,
-  'activo',
-  'devuelto',
-  SYSDATE,
-  USER
-);
+-- Las transiciones de ejemplo pasan por los mismos disparadores que usa la API.
+-- Así, el historial, los ejemplares y seq_historial_id quedan sincronizados.
+UPDATE Prestamos SET fecha_devolucion_real = DATE '2025-03-23' WHERE prestamo_id = 3;
+UPDATE Prestamos SET estado = 'atrasado' WHERE prestamo_id = 4;
+UPDATE Prestamos SET fecha_devolucion_real = fecha_devolucion_prevista - 1 WHERE prestamo_id = 2;
 
 COMMIT;

@@ -8,7 +8,7 @@ export declare class PrestamoController {
     constructor(prestamoService: PrestamoService);
     create(createPrestamoDto: CreatePrestamoDto): Promise<Prestamo>;
     findAll(usuarioId?: number, ejemplarId?: number, estado?: string): Promise<any[]>;
-    findPrestamosPorVencer(diasMargen?: number): Promise<any[]>;
+    findPrestamosPorVencer(diasMargen: number): Promise<any[]>;
     findPrestamosPorLibro(libroId: number): Promise<any[]>;
     calcularEstadisticasPrestamos(): Promise<any>;
     findOne(id: number): Promise<any>;

@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
   HttpStatus,
@@ -58,20 +59,21 @@ export class AutorController {
     return this.autorService.findWithLibros();
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Autor> {
-    return this.autorService.findOne(id);
-  }
-
-  // Añadir después de los demás métodos @Get
   @Get('search')
   async search(@Query('q') query: string): Promise<any[]> {
     return this.autorReadModel.search(query);
   }
 
   @Get('top')
-  async getTopAutores(@Query('limit') limit: number = 5): Promise<any[]> {
+  async getTopAutores(
+    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number,
+  ): Promise<any[]> {
     return this.autorReadModel.getTopAutores(limit);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Autor> {
+    return this.autorService.findOne(id);
   }
 
   @Patch(':id')

@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
   HttpStatus,
@@ -51,11 +52,6 @@ export class EjemplarController {
     return this.ejemplarService.findAll();
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Ejemplar> {
-    return this.ejemplarService.findOne(id);
-  }
-
   @Get('libro/:id')
   async findByLibro(
     @Param('id', ParseIntPipe) id: number,
@@ -69,7 +65,9 @@ export class EjemplarController {
   }
 
   @Get('mas-prestados')
-  async findMasPrestados(@Query('limit') limit: number = 10): Promise<any[]> {
+  async findMasPrestados(
+    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+  ): Promise<any[]> {
     return this.ejemplarService.findMasPrestados(limit);
   }
 
@@ -78,6 +76,11 @@ export class EjemplarController {
     @Param('libroId', ParseIntPipe) libroId: number,
   ): Promise<any> {
     return this.ejemplarService.countByLibro(libroId);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Ejemplar> {
+    return this.ejemplarService.findOne(id);
   }
 
   @Patch(':id')

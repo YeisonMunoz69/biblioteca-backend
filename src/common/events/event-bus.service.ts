@@ -1,4 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { InjectRedis } from '@nestjs-modules/ioredis';
 import { Redis } from 'ioredis';
 import { Event } from './event.interface';
@@ -7,7 +8,8 @@ import { Event } from './event.interface';
 type EventHandler = (data: any) => Promise<void> | void;
 
 @Injectable()
-export class EventBusService implements OnModuleInit {
+export class EventBusService implements OnModuleInit, OnModuleDestroy {
+  private readonly origin = randomUUID();
   private subscriber: Redis;
   private handlers: Map<string, EventHandler[]> = new Map();
 
@@ -26,7 +28,9 @@ export class EventBusService implements OnModuleInit {
     this.subscriber.on('message', async (channel, message) => {
       if (channel === 'events') {
         try {
-          const event: Event = JSON.parse(message);
+          const event: Event & { origin?: string } = JSON.parse(message);
+          // El emisor ya procesa el evento dentro de publish().
+          if (event.origin === this.origin) return;
           await this.processEvent(event);
         } catch (error) {
           console.error('Error procesando evento:', error);
@@ -35,9 +39,16 @@ export class EventBusService implements OnModuleInit {
     });
   }
 
+  onModuleDestroy() {
+    this.subscriber?.disconnect();
+  }
+
   async publish(event: Event): Promise<void> {
     event.timestamp = event.timestamp || new Date();
-    await this.redis.publish('events', JSON.stringify(event));
+    await this.redis.publish(
+      'events',
+      JSON.stringify({ ...event, origin: this.origin }),
+    );
 
     // Procesar localmente también
     await this.processEvent(event);

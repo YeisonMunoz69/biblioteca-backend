@@ -35,21 +35,21 @@ let CategoriaController = class CategoriaController {
     async findWithJerarquia() {
         return this.categoriaService.findWithJerarquia();
     }
-    async findOne(id) {
-        return this.categoriaService.findOne(id);
-    }
     async findSubcategorias(id) {
         return this.categoriaService.findSubcategorias(id);
     }
     async search(query) {
         return this.categoriaReadModel.search(query);
     }
-    async findCategoriasPopulares(limit = 10) {
+    async findCategoriasPopulares(limit) {
         return this.categoriaReadModel.findCategoriasPopulares(limit);
     }
     async getRutaCompleta(id) {
         const ruta = await this.categoriaReadModel.getRutaCompleta(id);
         return { ruta };
+    }
+    async findOne(id) {
+        return this.categoriaService.findOne(id);
     }
     async update(id, updateCategoriaDto) {
         return this.categoriaService.update(id, updateCategoriaDto);
@@ -87,13 +87,6 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], CategoriaController.prototype, "findWithJerarquia", null);
 __decorate([
-    (0, common_1.Get)(':id'),
-    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], CategoriaController.prototype, "findOne", null);
-__decorate([
     (0, common_1.Get)(':id/subcategorias'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
@@ -109,7 +102,7 @@ __decorate([
 ], CategoriaController.prototype, "search", null);
 __decorate([
     (0, common_1.Get)('populares'),
-    __param(0, (0, common_1.Query)('limit')),
+    __param(0, (0, common_1.Query)('limit', new common_1.DefaultValuePipe(10), common_1.ParseIntPipe)),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
@@ -121,6 +114,13 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], CategoriaController.prototype, "getRutaCompleta", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], CategoriaController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
